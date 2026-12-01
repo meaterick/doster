@@ -734,6 +734,23 @@
       setTimeout(function () { var y = jumpY(t); if (Math.abs(y - window.scrollY) > 2) jumpNow(y); }, 700);
     }, 360);
   }
+  // 다른 페이지(앱 소개 등)에서 index.html#exhibition 처럼 주소에 목적지를 달고 들어왔을 때:
+  // 브라우저가 부드럽게 굴러가는 도중 위쪽 사진(계절 사진 등)이 불러와지며 높이가 바뀌면 사진 중간에 멈춤 →
+  // 바로 그 자리로 옮기고, 사진·글꼴이 다 불러와질 때까지 몇 번 다시 맞춤. 사용자가 직접 움직이면 그만둠.
+  (function settleHash() {
+    var id = location.hash.slice(1); if (!id) return;
+    var t; try { t = doc.getElementById(decodeURIComponent(id)); } catch (err) { return; }
+    if (!t) return;
+    var done = false, user = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    function stop() { done = true; user.forEach(function (ev) { window.removeEventListener(ev, stop); }); }
+    user.forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
+    function fix() { if (done) return; var y = jumpY(t); if (Math.abs(y - window.scrollY) > 1) jumpNow(y); }
+    fix(); requestAnimationFrame(fix);
+    [150, 400, 800, 1500, 2500].forEach(function (ms) { setTimeout(fix, ms); });
+    window.addEventListener('load', function () { fix(); setTimeout(fix, 300); });
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fix);
+    setTimeout(stop, 4000);
+  })();
   doc.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
