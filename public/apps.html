@@ -34,6 +34,11 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>
     document.documentElement.className = 'js';
+    (function () {
+      var d = new Date(), m = d.getMonth(), on = m === 11 || (m === 0 && d.getDate() <= 6);
+      try { var q = new URLSearchParams(location.search).get('season'); if (q === 'on') on = true; if (q === 'off') on = false; } catch (e) {}
+      if (on) document.documentElement.classList.add('season-winter');
+    })();
     setTimeout(function () {
       if (!window.dosterReady) document.documentElement.classList.remove('js');
     }, 3000);
@@ -55,6 +60,8 @@
         <li><a href="gallery.html" class="nav-hall">3D Hall ↗</a></li>
       </ul>
     </nav>
+    <!-- 🎄 겨울 시즌 음악 (12/1 ~ 1/6 에만 보임, 동작은 script.js 12번) -->
+    <button class="tune" type="button" aria-pressed="false" aria-label="Sound: Ditto, Christmas orchestral arrangement by DOSTER"><span class="tune-t" aria-hidden="true"><span class="tune-label">Sound</span><span class="tune-credit">Now playing — Ditto, arr. DOSTER</span></span><svg viewBox="0 0 24 12" aria-hidden="true" focusable="false"><g class="tune-w"><path d="M0 6 Q3 1.5 6 6 T12 6 T18 6 T24 6 T30 6 T36 6 T42 6 T48 6"/></g></svg></button>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">
       <span class="menu-toggle-open">Menu</span><span class="menu-toggle-close">Close</span>
     </button>

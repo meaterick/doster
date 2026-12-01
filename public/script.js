@@ -627,6 +627,9 @@
       root.style.scrollBehavior = '';
       requestUpdate();
     }
+    window.dosterOpenRandomPhoto = function () {   // 🎄 산타 선물: 전시 사진 중 하나를 랜덤으로 크게 보기
+      var list = viewables(); if (list.length) open(list[Math.floor(Math.random() * list.length)]);
+    };
     viewables().forEach(function (img) {
       img.setAttribute('data-viewable', '');
       img.setAttribute('tabindex', '0');
@@ -731,6 +734,23 @@
       setTimeout(function () { var y = jumpY(t); if (Math.abs(y - window.scrollY) > 2) jumpNow(y); }, 700);
     }, 360);
   }
+  // 다른 페이지(앱 소개 등)에서 index.html#exhibition 처럼 주소에 목적지를 달고 들어왔을 때:
+  // 브라우저가 부드럽게 굴러가는 도중 위쪽 사진(계절 사진 등)이 불러와지며 높이가 바뀌면 사진 중간에 멈춤 →
+  // 바로 그 자리로 옮기고, 사진·글꼴이 다 불러와질 때까지 몇 번 다시 맞춤. 사용자가 직접 움직이면 그만둠.
+  (function settleHash() {
+    var id = location.hash.slice(1); if (!id) return;
+    var t; try { t = doc.getElementById(decodeURIComponent(id)); } catch (err) { return; }
+    if (!t) return;
+    var done = false, user = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    function stop() { done = true; user.forEach(function (ev) { window.removeEventListener(ev, stop); }); }
+    user.forEach(function (ev) { window.addEventListener(ev, stop, { passive: true }); });
+    function fix() { if (done) return; var y = jumpY(t); if (Math.abs(y - window.scrollY) > 1) jumpNow(y); }
+    fix(); requestAnimationFrame(fix);
+    [150, 400, 800, 1500, 2500].forEach(function (ms) { setTimeout(fix, ms); });
+    window.addEventListener('load', function () { fix(); setTimeout(fix, 300); });
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(fix);
+    setTimeout(stop, 4000);
+  })();
   doc.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
@@ -756,6 +776,950 @@
     cueEvents.forEach(function (ev) { window.addEventListener(ev, cueActive, { passive: true }); });
     cueTimer = setTimeout(cueCheck, CUE_DELAY);
   }
+
+  /* 9. 🎄 겨울 시즌: 첫 화면에 눈 + 위쪽에 늘어진 전구 줄 (12/1 ~ 1/6 에만)
+        '움직임 줄이기' 설정이면 눈은 없이 전구만 가만히 켜 둠.
+        첫 화면이 보일 때만 그리고, 다른 탭이거나 아래로 내려가면 멈춰서 배터리를 아낌 */
+  (function winter() {
+    if (!root.classList.contains('season-winter') || !hero) return;
+    var still = reduceMotion;
+    var canvas = doc.createElement('canvas');
+    canvas.className = 'snow';
+    canvas.setAttribute('aria-hidden', 'true');
+    var media = hero.querySelector('.hero-media');
+    hero.insertBefore(canvas, media ? media.nextSibling : hero.firstChild);
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+
+    function sprite(r, g, b) {                     // 흐릿한 빛 한 장을 미리 그려 두고 재사용 (색별로)
+      var c = doc.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d'), rg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+      rg.addColorStop(.18, 'rgba(' + r + ',' + g + ',' + b + ',.75)');
+      rg.addColorStop(.5, 'rgba(' + r + ',' + g + ',' + b + ',.22)');
+      rg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+      x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return c;
+    }
+    var soft = sprite(255, 244, 230);
+    var bulbs = [sprite(255, 178, 92), sprite(255, 178, 92), sprite(255, 214, 150), sprite(255, 96, 64), sprite(255, 150, 70)];   // 호박색 위주 + 가끔 붉은 전구
+
+    var flakes = [], strings = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true;
+    function flake(top) {
+      var z = Math.random(), bokeh = Math.random() < .18;   // 18% 는 초점 밖 눈송이: 크고 흐릿하게
+      return { x: Math.random() * w, y: top ? -12 : Math.random() * h,
+               r: bokeh ? 5 + z * 6 : 1 + z * 2.6, vy: bokeh ? 34 + z * 24 : 16 + z * 34,
+               sway: 6 + Math.random() * 18, ph: Math.random() * 6.28, sp: .3 + Math.random() * .6,
+               a: bokeh ? .22 + z * .16 : .45 + z * .45, bokeh: bokeh };
+    }
+    function garland() {                           // 화면 위쪽 양끝에 걸린 전구 줄 두 가닥 (가운데가 처짐)
+      strings = [];
+      var top = Math.max(64, h * .075), gap = w < 700 ? 24 : 34;
+      [[top, h * .07, 0], [top + h * .035, h * .1, .5]].forEach(function (s, k) {
+        var y0 = s[0], sag = s[1], pts = [], n = Math.ceil((w + 40) / gap);
+        for (var i = 0; i <= n; i++) {
+          var t = i / n, x = -20 + t * (w + 40), y = y0 + sag * 4 * t * (1 - t);
+          pts.push({ x: x, y: y + 5, s: bulbs[(i * 7 + k * 3) % bulbs.length], ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4,
+                     big: (w < 700 ? 15 : 20) + Math.random() * 8 });
+        }
+        strings.push({ y0: y0, sag: sag, pts: pts });
+      });
+    }
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = hero.clientWidth; h = hero.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      var n = still ? 0 : Math.round(clamp(w / 5, 80, 260));
+      while (flakes.length < n) flakes.push(flake(false));
+      flakes.length = n;
+      garland();
+      if (still) draw(0, 0);
+    }
+    function draw(t, dt) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      // 전구 줄: 가는 전선 + 깜빡이는 전구 (빛은 더해지듯 겹침)
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .45;
+      ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 1;
+      strings.forEach(function (s) {
+        ctx.beginPath();
+        for (var i = 0; i <= 40; i++) { var u = i / 40; ctx.lineTo(-20 + u * (w + 40), s.y0 + s.sag * 4 * u * (1 - u)); }
+        ctx.stroke();
+      });
+      ctx.globalCompositeOperation = 'lighter';
+      strings.forEach(function (s) {
+        s.pts.forEach(function (p) {
+          var tw = still ? 1 : .72 + .28 * Math.sin(t / 1000 * p.sp + p.ph);
+          ctx.globalAlpha = .7 * tw; ctx.drawImage(p.s, p.x - p.big, p.y - p.big, p.big * 2, p.big * 2);   // 번지는 빛
+          ctx.globalAlpha = tw; ctx.drawImage(p.s, p.x - 4.5, p.y - 4.5, 9, 9);                       // 전구 알
+        });
+      });
+      // 눈
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fffaf2';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt; f.ph += f.sp * dt;
+        if (f.y > h + 12) { flakes[i] = f = flake(true); }
+        ctx.globalAlpha = f.a;
+        var fx = f.x + Math.sin(f.ph) * f.sway;
+        if (f.bokeh) { ctx.drawImage(soft, fx - f.r * 2, f.y - f.r * 2, f.r * 4, f.r * 4); continue; }
+        ctx.beginPath(); ctx.arc(fx, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function frame(t) {
+      raf = 0;
+      var dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
+      draw(t, dt);
+      if (visible && !doc.hidden) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!still && !raf && visible && !doc.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    doc.addEventListener('visibilitychange', start);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; start(); }).observe(hero);
+    }
+    if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', function (e) {
+      if (e.matches) { still = true; flakes.length = 0; draw(0, 0); }
+    });
+    start();
+    requestAnimationFrame(function () { canvas.classList.add('is-on'); });
+  })();
+
+  /* 9-1. 🎄 겨울 시즌 효과음 (도현이 만든 소리): 눈사람 부서질 때(snow 4개), 선물이 바닥에 떨어질 때(cloth 4개) 각각 랜덤.
+         누른 순간(사용자 동작)에만 남. 파일(다 합쳐 70KB)은 첫 화면이 다 뜬 뒤 미리 받아 둬서 첫 클릭부터 소리가 남 */
+  var sfx = (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !root.classList.contains('season-winter')) return { load: function () {}, wake: function () {}, play: function () {} };
+    var FILES = { snow: ['snow1', 'snow2', 'snow3', 'snow4'], fall: ['cloth1', 'cloth2', 'cloth3', 'cloth4'] };
+    var VOL = { snow: .75, fall: .6 };             // 원본 크기가 달라서 비슷하게 맞춤
+    var ac = null, bufs = {}, last = {};
+    function load() {                              // 오디오 준비 + 소리 파일 받아서 풀어 두기 (소리는 아직 안 남)
+      if (!ac) {
+        try { ac = new AC(); } catch (e) { return; }
+        Object.keys(FILES).forEach(function (k) {
+          FILES[k].forEach(function (name) {
+            fetch('audio/sfx/' + name + '.mp3').then(function (r) { return r.arrayBuffer(); })
+              .then(function (d) { return new Promise(function (ok, no) { ac.decodeAudioData(d, ok, no); }); })
+              .then(function (b) { bufs[name] = b; }).catch(function () {});
+          });
+        });
+      }
+    }
+    function wake() { load(); if (ac && ac.state === 'suspended') ac.resume(); }   // 누를 때 깨움 (아이폰 필수)
+    function play(kind, gainMul) {
+      if (!ac) return;
+      var list = FILES[kind], i = 0;
+      do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === last[kind]);   // 같은 소리 연속은 피함
+      last[kind] = i;
+      var b = bufs[list[i]]; if (!b) return;
+      var src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = b; src.playbackRate.value = .94 + Math.random() * .14;   // 매번 살짝 다르게
+      g.gain.value = VOL[kind] * (gainMul == null ? 1 : gainMul);
+      src.connect(g); g.connect(ac.destination); src.start();
+    }
+    return { load: load, wake: wake, play: play };
+  })();
+
+  /* 10. 🎄 겨울 시즌: DOSTER 의 T 위에서 작은 눈사람이 만들어짐. 누르면 파스스 부서졌다가 조금 뒤 다시 만들어짐 */
+  (function snowman() {
+    if (!root.classList.contains('season-winter') || !heroContent) return;
+    var title = heroContent.querySelector('.hero-title');
+    if (!title || !title.firstChild || title.firstChild.nodeType !== 3) return;
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'snowman';
+    btn.setAttribute('aria-label', 'A snowman on the letter T. Tap to knock it over.');
+    btn.innerHTML =
+      '<svg viewBox="0 16 100 126" aria-hidden="true" focusable="false">' +
+        '<defs>' +
+          '<radialGradient id="sm-snow" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3f0ea"/><stop offset="1" stop-color="#c9ccd6"/></radialGradient>' +
+        '</defs>' +
+        '<g class="sm-body">' +
+          '<ellipse class="sm-shadow" cx="50" cy="139" rx="30" ry="3" fill="rgba(0,0,0,.28)"/>' +
+          '<g class="sm-part sm-base"><circle cx="50" cy="110" r="30" fill="url(#sm-snow)"/></g>' +
+          '<g class="sm-part sm-mid"><circle cx="50" cy="67" r="21" fill="url(#sm-snow)"/>' +
+            '<circle cx="50" cy="60" r="2" fill="#1c1714"/><circle cx="50" cy="68" r="2" fill="#1c1714"/><circle cx="50" cy="76" r="2" fill="#1c1714"/></g>' +
+          '<g class="sm-part sm-arms" stroke="#5a3a24" stroke-width="2.4" stroke-linecap="round" fill="none">' +
+            '<path d="M31 62 L12 50 M18 54 L14 46"/><path d="M69 62 L88 48 M82 52 L88 56"/></g>' +
+          '<g class="sm-part sm-head"><circle cx="50" cy="34" r="15" fill="url(#sm-snow)"/>' +
+            '<g class="sm-eyes"><circle cx="45" cy="31" r="1.9" fill="#1c1714"/><circle cx="55" cy="31" r="1.9" fill="#1c1714"/></g>' +
+            '<path d="M50 35 L64 37.5 L50 39.5 Z" fill="#e8742c"/>' +
+            '<g fill="#1c1714"><circle cx="44" cy="41" r="1"/><circle cx="47.5" cy="42.8" r="1"/><circle cx="52.5" cy="42.8" r="1"/><circle cx="56" cy="41" r="1"/></g></g>' +
+          '<g class="sm-part sm-scarf"><path d="M36 47 C44 52 56 52 64 47 L65 52 C56 57 44 57 35 52 Z" fill="#b3262d"/>' +
+            '<path d="M57 52 L62 70 L55 70 L52 54 Z" fill="#9c1f26"/></g>' +
+        '</g>' +
+      '</svg>' +
+      '<span class="sm-say" aria-hidden="true">hey! stop!!</span>';
+    heroContent.appendChild(btn);
+
+    // 글자 위에 쌓이는 눈: DOSTER 를 보이지 않는 캔버스에 똑같이 그려 보고,
+    // 세로줄마다 '하늘이 보이는' 맨 윗면을 찾아 그 위에 눈을 얹음. 평평한 곳(T 의 가로획)엔 두껍게, 둥근 곳(S·O)은 얇게
+    var cap = doc.createElement('canvas'), cg = cap.getContext('2d');
+    cap.className = 'snowcap'; cap.setAttribute('aria-hidden', 'true');
+    heroContent.insertBefore(cap, btn);
+    var tops = null, thick = null, capW = 0, capH = 0, capPad = 0, capMax = 0, capDpr = 1, grow = 0;
+    var seed = [Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28];
+    function capLayout() {
+      if (!cg) return;
+      var cs = getComputedStyle(title), size = parseFloat(cs.fontSize) || 80;
+      var lh = parseFloat(cs.lineHeight) || size * .78;
+      capMax = Math.max(4.5, size * .07); capPad = Math.ceil(capMax * 2.4);
+      capW = Math.ceil(title.offsetWidth + capPad * 2); capH = Math.ceil(title.offsetHeight + capPad);
+      var off = doc.createElement('canvas'); off.width = capW; off.height = capH;
+      var o = off.getContext('2d', { willReadFrequently: true }); if (!o) return;
+      o.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+      var m = o.measureText('D'), base = lh * .8;
+      if (m.fontBoundingBoxAscent) base = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent;
+      var text = title.firstChild.nodeValue, r = doc.createRange(), ttl = title.getBoundingClientRect();
+      for (var i = 0; i < text.length; i++) {      // 글자 하나씩 실제 화면 위치에 (자간까지 똑같이)
+        r.setStart(title.firstChild, i); r.setEnd(title.firstChild, i + 1);
+        o.fillText(text[i], capPad + r.getBoundingClientRect().left - ttl.left, capPad + base);
+      }
+      var px = o.getImageData(0, 0, capW, capH).data;
+      tops = new Float32Array(capW); thick = new Float32Array(capW);
+      for (var x = 0; x < capW; x++) {
+        tops[x] = -1;
+        for (var y = 0; y < capH; y++) if (px[(y * capW + x) * 4 + 3] > 110) { tops[x] = y; break; }
+      }
+      for (x = 0; x < capW; x++) {                 // 경사가 급할수록 눈이 미끄러져 얇게
+        if (tops[x] < 0) continue;
+        var l = x > 2 ? tops[x - 3] : -1, rr = x < capW - 3 ? tops[x + 3] : -1;
+        var slope = ((l < 0 ? 9 : Math.abs(l - tops[x])) + (rr < 0 ? 9 : Math.abs(rr - tops[x]))) / 6;
+        thick[x] = clamp(1 - slope / 1.15, 0, 1);
+      }
+      var R = Math.max(2, Math.round(capMax * .8)), tmp = new Float32Array(capW);
+      for (var pass = 0; pass < 2; pass++) {       // 부드럽게 (가장자리는 둥글게 줄어듦)
+        for (x = 0; x < capW; x++) {
+          if (tops[x] < 0) { tmp[x] = 0; continue; }
+          var sum = 0, n = 0;
+          for (var k = -R; k <= R; k++) { var j = x + k; if (j >= 0 && j < capW && tops[j] >= 0 && Math.abs(tops[j] - tops[x]) < capMax) { sum += thick[j]; n++; } else n++; }
+          tmp[x] = sum / n;
+        }
+        thick.set(tmp);
+      }
+      for (x = 0; x < capW; x++) {                 // 울퉁불퉁하게
+        thick[x] *= .72 + .28 * (.5 + .25 * Math.sin(x * .09 + seed[0]) + .15 * Math.sin(x * .23 + seed[1]) + .1 * Math.sin(x * .037 + seed[2]));
+      }
+      capDpr = Math.min(window.devicePixelRatio || 1, 2);
+      cap.width = Math.round(capW * capDpr); cap.height = Math.round(capH * capDpr);
+      cap.style.width = capW + 'px'; cap.style.height = capH + 'px';
+      cap.style.left = (title.offsetLeft - capPad) + 'px'; cap.style.top = (title.offsetTop - capPad) + 'px';
+      capDraw();
+    }
+    function capDraw() {
+      if (!tops) return;
+      cg.setTransform(capDpr, 0, 0, capDpr, 0, 0); cg.clearRect(0, 0, capW, capH);
+      if (grow <= 0) { lift(); return; }
+      var hgt = capMax * grow, runs = [], cur = null;
+      for (var x = 0; x < capW; x++) {             // 이어진 윗면끼리 묶기
+        var ok = tops[x] >= 0 && thick[x] * hgt > .35 && (!cur || Math.abs(tops[x] - tops[x - 1]) < 4);
+        if (ok) { if (!cur) { cur = [x, x]; runs.push(cur); } else cur[1] = x; }
+        else cur = null;
+      }
+      function edge(run, dy) { cg.beginPath(); for (var x = run[0]; x <= run[1]; x++) cg.lineTo(x, tops[x] + dy); }
+      // 1) 눈이 글자 면에 드리우는 푸르스름한 그림자 (글자와 눈이 구분되게)
+      cg.lineCap = 'butt'; cg.lineJoin = 'round';
+      [1, .86, .72, .58, .44, .3, .18].forEach(function (b) {   // 여러 겹으로 겹쳐 부드러운 그라데이션처럼
+        cg.lineWidth = capMax * b * Math.min(1, grow * 2); cg.strokeStyle = 'rgba(70, 82, 120, .05)';
+        runs.forEach(function (run) { edge(run, 1.5 + cg.lineWidth / 2); cg.stroke(); });
+      });
+      // 2) 눈 덩어리: 위는 새하얗고 아래로 갈수록 살짝 푸른 회색 + 둘레에 따뜻한 빛
+      cg.shadowColor = 'rgba(255, 230, 214, .55)'; cg.shadowBlur = capMax * .6;
+      runs.forEach(function (run) {
+        var lo = Infinity, hi = -Infinity;
+        cg.beginPath();
+        for (var x = run[0]; x <= run[1]; x++) { var y = tops[x] - thick[x] * hgt; cg.lineTo(x, y); lo = Math.min(lo, y); hi = Math.max(hi, tops[x]); }
+        for (x = run[1]; x >= run[0]; x--) cg.lineTo(x, tops[x] + 1.8);
+        cg.closePath();
+        var gr = cg.createLinearGradient(0, lo, 0, hi + 2);
+        gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, '#fbfcff'); gr.addColorStop(1, '#d9e0ee');
+        cg.fillStyle = gr; cg.fill();
+      });
+      cg.shadowBlur = 0;
+      // 3) 맨 윗면 반짝임
+      cg.lineWidth = Math.max(1, capMax * .12); cg.strokeStyle = 'rgba(255, 255, 255, .9)';
+      runs.forEach(function (run) {
+        cg.beginPath();
+        for (var x = run[0] + 2; x <= run[1] - 2; x++) cg.lineTo(x, tops[x] - thick[x] * hgt + cg.lineWidth * .6);
+        cg.stroke();
+      });
+      lift();
+    }
+    function lift() {                              // 눈사람은 쌓인 눈 위에 서 있도록 조금씩 올라감
+      if (!tops) return;
+      var x = Math.round(btn.offsetLeft + btn.offsetWidth / 2 - (title.offsetLeft - capPad));
+      var t = x >= 0 && x < capW ? thick[x] : 0;
+      btn.style.marginTop = (-(t * capMax * grow * .7)).toFixed(1) + 'px';
+    }
+    var growStart = 0;
+    function growTick(now) {                       // 30초쯤 걸려 천천히 쌓임 (0.15초마다만 다시 그림)
+      if (!growStart) growStart = now;
+      var u = Math.min(1, (now - growStart) / 30000);
+      grow = .08 + .92 * (1 - (1 - u) * (1 - u));
+      capDraw();
+      if (u < 1) setTimeout(function () { requestAnimationFrame(growTick); }, 150);
+    }
+
+    var kicker = heroContent.querySelector('.hero-kicker');
+    function place() {
+      title.style.marginTop = '';
+      var box = measure();
+      if (kicker) {                                // 휴대폰처럼 윗줄 글(kicker)과 겹치면 DOSTER 를 그만큼 아래로 띄움
+        var kr = doc.createRange(); kr.selectNodeContents(kicker);
+        var kl = kicker.offsetLeft, kRight = kl + kr.getBoundingClientRect().width, kBottom = kicker.offsetTop + kicker.offsetHeight;
+        if (box.left < kRight && box.left + box.w > kl && kBottom > box.top - 6) {
+          title.style.marginTop = Math.ceil(kBottom - box.top + 10) + 'px';
+          box = measure();
+        }
+      }
+      btn.style.width = box.w.toFixed(1) + 'px'; btn.style.height = box.h.toFixed(1) + 'px';
+      btn.style.left = box.left.toFixed(1) + 'px'; btn.style.top = box.top.toFixed(1) + 'px';
+      btn.style.setProperty('--sm-h', box.h.toFixed(1) + 'px');
+      capLayout();
+    }
+    function measure() {                           // T 글자의 윗면(가로획) 가운데에 눈사람 발이 닿게
+      var cs = getComputedStyle(title), size = parseFloat(cs.fontSize) || 80;
+      var lh = parseFloat(cs.lineHeight) || size * .78;
+      var capTop = size * .03;                     // 측정이 안 되는 브라우저용 대략값
+      try {
+        var c = doc.createElement('canvas').getContext('2d');
+        c.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+        var m = c.measureText('T');
+        if (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) {
+          capTop = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
+        }
+      } catch (e) {}
+      var r = doc.createRange(); r.setStart(title.firstChild, 3); r.setEnd(title.firstChild, 4);
+      var tr = r.getBoundingClientRect(), ttl = title.getBoundingClientRect();
+      var cx = title.offsetLeft + (tr.left - ttl.left) + tr.width / 2 + size * .03;
+      var h = size * .42, w = h * 100 / 126;          // 글자 높이의 반쯤: 눈에 거슬리지 않을 만큼
+      return { w: w, h: h, left: cx - w / 2, top: title.offsetTop + capTop - h * (122 / 126) };   // 그림자 줄(y=138)이 글자 윗면에 닿도록
+    }
+    place();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(place);
+    window.addEventListener('resize', place, { passive: true });
+
+    function build() {
+      btn.classList.remove('is-building', 'is-built'); void btn.offsetWidth;
+      btn.classList.add(reduceMotion ? 'is-built' : 'is-building');
+    }
+    if (reduceMotion) { build(); grow = 1; capDraw(); }
+    else {
+      setTimeout(build, 2300);                     // DOSTER 글자가 다 올라온 뒤 만들기 시작
+      setTimeout(sfx.load, 3500);                  // 효과음 미리 받아 두기
+      setTimeout(function () { requestAnimationFrame(growTick); }, 2000);
+    }
+
+    // 누르면: 눈사람 모양 그대로 눈가루로 흩어져 떨어짐 → 5초쯤 뒤 다시 만들어짐
+    var PARTS = [                                  // [x, y, 반지름, 색] (SVG 좌표). 눈덩이 셋 + 목도리·당근 코·단추 조금
+      [50, 110, 30, '#f6f3ee'], [50, 67, 21, '#f6f3ee'], [50, 34, 15, '#f6f3ee'],
+      [50, 51, 9, '#b3262d', .04], [57, 37, 3, '#e8742c', .012], [50, 68, 7, '#1c1714', .01]
+    ];
+    var down = false;
+    function crumble() {
+      var w = btn.offsetWidth, h = btn.offsetHeight, k = h / 126;
+      var cv = doc.createElement('canvas'), W = w * 3, H = h * 1.9, ox = w, oy = h * .3;   // 눈사람보다 넓게: 옆과 아래로 흩어짐
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.className = 'sm-dust'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = -ox + 'px'; cv.style.top = -oy + 'px';
+      btn.appendChild(cv);
+      var g = cv.getContext('2d'); if (!g) { cv.remove(); return; }
+      var floor = oy + (138 - 16) * k, bits = [], count = Math.round(clamp(w * 4, 90, 420));
+      PARTS.forEach(function (pt, pi) {
+        var n = pi < 3 ? Math.round(count * pt[2] * pt[2] / 1666) : Math.max(2, Math.round(count * pt[4]));
+        for (var i = 0; i < n; i++) {
+          var a = Math.random() * 6.2832, d = Math.sqrt(Math.random()) * pt[2];
+          var x = ox + (pt[0] + Math.cos(a) * d) * k, y = oy + (pt[1] - 16 + Math.sin(a) * d) * k;
+          var cx = ox + 50 * k, cy = oy + (pt[1] - 16) * k;
+          bits.push({ x: x, y: y, vx: (x - cx) * (1.2 + Math.random() * 2.2) + (Math.random() - .5) * 30 * k,
+                      vy: (y - cy) * (.6 + Math.random()) - (20 + Math.random() * 60) * k,
+                      r: (.5 + Math.random() * 1.3) * Math.max(1, k * 1.6), c: pt[3], life: .9 + Math.random() * .8, t: 0 });
+        }
+      });
+      var last = 0;
+      (function tick(now) {
+        var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+        var alive = 0;
+        bits.forEach(function (b) {
+          b.t += dt; if (b.t >= b.life) return; alive++;
+          b.vy += 420 * k * dt; b.vx *= 1 - 1.6 * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y > floor && Math.abs(b.x - (ox + 50 * k)) < 40 * k && b.vy > 0) { b.y = floor; b.vy *= -.25; b.vx *= .6; }   // T 윗면에 살짝 튀며 쌓임
+          g.globalAlpha = Math.min(1, (b.life - b.t) * 2.2);
+          g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 6.2832); g.fill();
+        });
+        if (alive) requestAnimationFrame(tick); else cv.remove();
+      })(performance.now());
+    }
+    var breaks = 0, sayTimer = 0;
+    function say() {                               // 5번 넘게 부수면 다시 만들어진 눈사람이 한마디
+      btn.classList.remove('is-saying'); void btn.offsetWidth;
+      btn.classList.add('is-saying');
+      clearTimeout(sayTimer);
+      sayTimer = setTimeout(function () { btn.classList.remove('is-saying'); }, 2600);
+    }
+    btn.addEventListener('pointerdown', sfx.wake);   // 첫 클릭에도 소리가 나도록 미리 깨움
+    btn.addEventListener('click', function () {
+      sfx.wake();
+      if (down || !(btn.classList.contains('is-building') || btn.classList.contains('is-built'))) return;
+      down = true; breaks++;
+      sfx.play('snow');
+      if (!reduceMotion) crumble();
+      clearTimeout(sayTimer);
+      btn.classList.remove('is-building', 'is-built', 'is-saying');   // 눈사람 모양은 바로 사라지고 눈가루만 남음
+      setTimeout(function () {
+        down = false; build();
+        if (breaks >= 5) setTimeout(function () { if (!down) say(); }, reduceMotion ? 200 : 2800);
+      }, 4500 + Math.random() * 1500);
+    });
+  })();
+
+  /* 11. 🎄 겨울 시즌: 가끔 루돌프가 끄는 썰매를 탄 산타가 첫 화면 하늘을 지나감 ('움직임 줄이기' 설정이면 안 나옴) */
+  (function santa() {
+    if (!root.classList.contains('season-winter') || reduceMotion || !hero) return;
+    var deer = function (x, y, k) {
+      return '<g class="sl-deer" style="--k:' + k + '"><use href="#sl-deer" x="' + x + '" y="' + y + '" width="71" height="55"/></g>';
+    };
+    var el = doc.createElement('div');
+    el.className = 'santa';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<svg viewBox="0 0 320 96" focusable="false">' +
+        '<defs>' +
+          '<symbol id="sl-deer" viewBox="0 -8 62 48">' +
+            '<path d="M12 18 C14 13 22 12 30 13 C36 13.5 40 14 42 16 L44 12 C45 9 47 6 50 5 L54 5 C56 6 58 7 59 8.5 C59.5 10 58 10.8 56 10.8 L53 11 C51 13 49 17 46 21 C44 24 40 25 36 25 L20 25 C16 25 12 23 12 18 Z"/>' +
+            '<path d="M49 6 L46 3 L50 4.5 Z M12.5 17 L7 13.5 L9.5 19.5 Z"/>' +
+            '<path d="M50 5 C49 1 47 -2 44 -4 M47.5 0 C46 -1 44.5 -.5 43 1 M46 -2.5 L45.5 -7 M52.5 4.5 C53 0 55 -3 57.5 -5 M54.2 0 L57.5 -1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<path d="M40 23 L48 29 L52 27.5 M37 24 L44 31.5 L48 31 M18 23 L9 27 L5.5 25.5 M21 24 L12 31 L8.5 31" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</symbol>' +
+          '<radialGradient id="sl-nose"><stop offset="0" stop-color="#ff5a3c" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<g class="sl-trail" fill="#ffe0a8"><circle cx="6" cy="70" r="1.4"/><circle cx="-4" cy="64" r="1"/><circle cx="-14" cy="74" r="1.2"/><circle cx="-24" cy="67" r=".9"/></g>' +
+        '<g class="sl-all" fill="currentColor">' +
+          '<path d="M24 52 C20 38 30 30 39 34 C45 38 44 48 40 54 Z"/>' +
+          '<path d="M46 56 C43 43 47 33 57 32 C67 33 71 43 69 56 Z"/>' +
+          '<circle cx="58" cy="26" r="6"/>' +
+          '<path d="M52 23 C53 14 61 11 69 16 L74 23 C68 19 63 20 64 24 Z"/><circle cx="75" cy="24" r="2.6"/>' +
+          '<path d="M18 46 C18 40 24 38 30 40 L36 56 L84 56 C90 56 94 52 96 46 L101 46 C100 58 93 66 83 66 L34 66 C24 66 18 58 18 46 Z"/>' +
+          '<path d="M30 66 L30 75 M78 66 L78 75 M12 76 L90 76 C99 76 103 70 101 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M64 42 L80 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M80 40 C110 48 130 50 150 49 C172 47 192 43 212 42 C234 40 254 37 274 35" fill="none" stroke="currentColor" stroke-width=".9" opacity=".8"/>' +
+          deer(104, 28, 0) + deer(166, 22, 1) + deer(228, 16, 2) +
+        '</g>' +
+        '<circle class="sl-glow" cx="295.5" cy="35" r="10" fill="url(#sl-nose)"/>' +
+        '<circle cx="295.5" cy="35" r="2.2" fill="#ff3b2f"/>' +
+      '</svg>';
+    hero.insertBefore(el, hero.querySelector('canvas.snow') || hero.querySelector('.hero-content'));
+    // 썰매 전체가 아니라 마지막 루돌프의 코만 따로 움직이므로 코도 같은 박자로 흔들리게 묶음
+    var last = el.querySelectorAll('.sl-deer')[2], nose = el.querySelectorAll('svg > circle');
+    if (last) nose.forEach(function (n) { last.appendChild(n); });
+
+    // 날아가는 건 JS 로 (잡고 흔들 수 있게). 잡고 흔들면 선물을 떨어뜨리고, 선물을 누르면 열리면서 사진 한 장이 랜덤으로 나옴
+    var visible = true, timer = 0, raf = 0, st = null, held = null, fLast = 0;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
+    function apply() { el.style.transform = 'translate3d(' + st.x.toFixed(1) + 'px,' + st.y.toFixed(1) + 'px,0)'; }
+    function fly() {
+      if (!visible || doc.hidden || st) { timer = setTimeout(fly, 5000); return; }
+      var hw = hero.clientWidth, hh = hero.clientHeight, w = el.offsetWidth || 240, dur = hw < 900 ? 8 : 11;
+      st = { x: -w * 1.1, y: hh * (.18 + Math.random() * .22), vx: (hw + w * 2.2) / dur, vy: -90 / dur, gifts: 0 };
+      el.classList.add('is-flying'); apply();
+      fLast = 0; raf = requestAnimationFrame(tick);
+    }
+    function tick(now) {
+      raf = 0; if (!st) return;
+      var dt = fLast ? Math.min((now - fLast) / 1000, .05) : 0; fLast = now;
+      if (!held) { st.x += st.vx * dt; st.y += st.vy * dt; apply(); }
+      if (!held && st.x > hero.clientWidth + 20) { land(); return; }
+      raf = requestAnimationFrame(tick);
+    }
+    function land() {                              // 오른쪽 끝으로 사라짐 → 25~50초 뒤 다시
+      st = null; el.classList.remove('is-flying', 'is-held');
+      timer = setTimeout(fly, 25000 + Math.random() * 25000);
+    }
+    timer = setTimeout(fly, 7000);                 // 처음엔 7초 뒤
+
+    function heroXY(e) { var r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    el.addEventListener('pointerdown', function (e) {
+      if (!st || held) return;
+      sfx.wake();
+      e.preventDefault();
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      var p = heroXY(e);
+      held = { id: e.pointerId, dx: p.x - st.x, dy: p.y - st.y, px: e.clientX, py: e.clientY, dir: 0, run: 0, flips: 0, at: 0, vx: 0, vy: 0, t: performance.now() };
+      el.classList.add('is-held');
+    });
+    el.addEventListener('pointermove', function (e) {
+      if (!held || e.pointerId !== held.id) return;
+      var p = heroXY(e), now = performance.now(), dt = Math.max(1, now - held.t) / 1000;
+      st.x = p.x - held.dx; st.y = p.y - held.dy; apply();
+      var mx = e.clientX - held.px, my = e.clientY - held.py;
+      held.vx = mx / dt; held.vy = my / dt; held.px = e.clientX; held.py = e.clientY; held.t = now;
+      var v = Math.abs(mx) >= Math.abs(my) ? mx : my;   // 주로 움직인 방향으로 흔들림 판단
+      if (Math.abs(v) > 1) {
+        var sgn = v > 0 ? 1 : -1;
+        if (held.dir && sgn !== held.dir) {        // 방향이 바뀜 = 한 번 흔듦 (조금이라도 움직였을 때만)
+          if (held.run > 10) { if (now - held.at > 700) held.flips = 0; held.flips++; held.at = now; }
+          held.run = 0;
+        }
+        held.dir = sgn; held.run += Math.abs(v);
+        if (held.flips >= 4) { held.flips = 0; dropGift(); }
+      }
+    });
+    function release(e) {
+      if (!held || (e && e.pointerId !== held.id)) return;
+      held = null; el.classList.remove('is-held');
+      if (st) { var hw = hero.clientWidth, dur = hw < 900 ? 8 : 11; st.vx = (hw + el.offsetWidth * 2.2) / dur; st.vy = -90 / dur; }
+    }
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', release);
+
+    // 선물: 썰매에서 떨어져 첫 화면 바닥(모래사장)에 툭 떨어짐
+    var gifts = [], gRaf = 0, gLast = 0;
+    var WRAP = [['#b3262d', '#e8c46a'], ['#1f5a3f', '#e8c46a'], ['#efe9dc', '#b3262d'], ['#2b3a67', '#e8c46a']];
+    function dropGift() {
+      if (!st || st.gifts >= 3 || gifts.length >= 6) return;
+      st.gifts++;
+      var w = el.offsetWidth, hh = hero.clientHeight, size = Math.round(clamp(w * .12, 26, 42)), c = WRAP[Math.floor(Math.random() * WRAP.length)];
+      var b = doc.createElement('button');
+      b.type = 'button'; b.className = 'gift'; b.setAttribute('aria-label', 'Open the present');
+      b.style.width = b.style.height = size + 'px';
+      b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">' +
+        '<rect x="6" y="17" width="28" height="20" rx="1.5" fill="' + c[0] + '"/><rect x="18" y="17" width="4" height="20" fill="' + c[1] + '"/>' +
+        '<rect x="6" y="17" width="28" height="3" fill="rgba(0,0,0,.18)"/>' +
+        '<g class="g-lid"><rect x="4" y="11" width="32" height="7" rx="1.5" fill="' + c[0] + '"/><rect x="18" y="11" width="4" height="7" fill="' + c[1] + '"/>' +
+        '<path d="M20 11 C16 4 9 5 11 9 C12 11 16 11 20 11 Z M20 11 C24 4 31 5 29 9 C28 11 24 11 20 11 Z" fill="' + c[1] + '"/></g>' +
+        '<g class="g-spark" fill="#ffe0a8"><circle cx="20" cy="6" r="1.4"/><circle cx="9" cy="10" r="1"/><circle cx="31" cy="9" r="1.1"/><circle cx="14" cy="2" r=".9"/><circle cx="27" cy="2" r=".9"/></g>' +
+        '</svg>';
+      hero.appendChild(b);
+      var o = { el: b, size: size, x: st.x + w * (58 / 320) - size / 2, y: st.y + w * (54 / 320) - size / 2,
+                vx: (held ? held.vx * .35 : st.vx * .6) + (Math.random() - .5) * 120, vy: (held ? held.vy * .35 : 0) - 120 - Math.random() * 80,
+                rot: 0, vr: (Math.random() - .5) * 300, floor: hh - size - hh * (.015 + Math.random() * .045), bounced: 0, done: false };
+      o.vx = clamp(o.vx, -500, 500); o.vy = clamp(o.vy, -700, 500);
+      gifts.push(o);
+      b.addEventListener('click', function () { openGift(o); });
+      if (!gRaf) { gLast = 0; gRaf = requestAnimationFrame(gTick); }
+    }
+    function gTick(now) {
+      gRaf = 0;
+      var dt = gLast ? Math.min((now - gLast) / 1000, .05) : 0; gLast = now;
+      var hw = hero.clientWidth, moving = false;
+      gifts.forEach(function (o) {
+        if (o.done) return;
+        if (o.settle) {                            // 바닥에 닿으면 똑바로 서도록 살짝 흔들리며 돌아옴
+          o.rot += (0 - o.rot) * Math.min(1, dt * 9);
+          if (Math.abs(o.rot) < .5) { o.rot = 0; o.done = true; }
+        } else {
+        o.vy += 1500 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.vr * dt;
+        if (o.x < 4) { o.x = 4; o.vx = Math.abs(o.vx) * .4; }
+        if (o.x > hw - o.size - 4) { o.x = hw - o.size - 4; o.vx = -Math.abs(o.vx) * .4; }
+        if (o.y >= o.floor) {
+          o.y = o.floor;
+          if (o.vy > 160) sfx.play('fall', o.bounced ? .45 : 1);   // 툭 (튕길 때는 작게)
+          if (o.bounced < 2 && o.vy > 160) { o.vy *= -.32; o.vx *= .55; o.vr *= .4; o.bounced++; }
+          else { o.vy = 0; o.vx = 0; o.vr = 0; o.rot = ((o.rot % 360) + 540) % 360 - 180; o.settle = true; }
+        }
+        }
+        o.el.style.transform = 'translate3d(' + o.x.toFixed(1) + 'px,' + o.y.toFixed(1) + 'px,0) rotate(' + o.rot.toFixed(1) + 'deg)';
+        if (!o.done) moving = true;
+      });
+      if (moving) gRaf = requestAnimationFrame(gTick);
+    }
+    function openGift(o) {
+      if (o.opened) return; o.opened = true;
+      o.el.classList.add('is-open');
+      setTimeout(function () { if (window.dosterOpenRandomPhoto) window.dosterOpenRandomPhoto(); }, 520);
+      setTimeout(function () { o.el.remove(); gifts.splice(gifts.indexOf(o), 1); }, 1100);
+    }
+  })();
+
+  /* 12. 🎄 겨울 시즌: 테마 음악 (도현이 오케스트라로 편곡한 Ditto 크리스마스 버전)
+         배경에 잔잔하게 깔리도록: 작은 볼륨 + 고음을 살짝 눌러 부드럽게 + 6초에 걸쳐 천천히 들어옴.
+         자동 재생 없음. 상단 메뉴의 'Sound' 를 눌러야 받기 시작. 다른 탭으로 가면 조용히 멈췄다가 돌아오면 다시 */
+  (function music() {
+    if (!root.classList.contains('season-winter')) return;
+    var SRC = 'audio/ditto-christmas.mp3', NAME = 'Ditto, Christmas orchestral arrangement by DOSTER';
+    var VOL = .2, IN = 6, OUT = 1.4;               // 볼륨(0~1), 들어오는/나가는 시간(초)
+    var b = doc.querySelector('#site-header .tune');   // 버튼은 index.html·apps.html 상단 메뉴에 있음 (메뉴와 같이 처음부터 보이게)
+    if (!b) return;
+    var a = null, ac = null, gain = null, on = false, credited = false, stopT = 0, fadeT = 0;
+    function set(v) {
+      on = v; b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
+      b.setAttribute('aria-label', 'Sound: ' + NAME);
+    }
+    function setup() {
+      a = new Audio(SRC); a.loop = true; a.preload = 'auto';
+      a.addEventListener('error', function () { set(false); });
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { a.volume = 0; return; }
+      try {                                         // 아이폰은 audio.volume 이 안 먹어서 Web Audio 로 볼륨을 조절
+        ac = new AC();
+        var src = ac.createMediaElementSource(a), soft = ac.createBiquadFilter();
+        soft.type = 'highshelf'; soft.frequency.value = 4000; soft.gain.value = -6;   // 고음을 살짝 눌러 멀리서 들리듯
+        gain = ac.createGain(); gain.gain.value = 0;
+        src.connect(soft); soft.connect(gain); gain.connect(ac.destination);
+      } catch (e) { ac = gain = null; a.volume = 0; }
+    }
+    function ramp(to, sec) {
+      clearTimeout(stopT); clearInterval(fadeT);
+      if (gain) {
+        var now = ac.currentTime, g = gain.gain;
+        g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + sec);
+      } else {
+        var from = a.volume, t0 = performance.now();
+        fadeT = setInterval(function () {
+          var u = Math.min(1, (performance.now() - t0) / (sec * 1000));
+          try { a.volume = from + (to - from) * u; } catch (e) {}
+          if (u >= 1) clearInterval(fadeT);
+        }, 50);
+      }
+    }
+    function play() {
+      if (ac && ac.state === 'suspended') ac.resume();
+      var p = a.play(); if (p && p.catch) p.catch(function () { set(false); });
+      ramp(VOL, IN);
+    }
+    function stop(sec) { ramp(0, sec); stopT = setTimeout(function () { a.pause(); }, sec * 1000 + 50); }
+    set(false);
+    b.addEventListener('click', function () {
+      if (!a) setup();
+      set(!on);
+      if (on) {
+        play();
+        if (!credited) {                            // 처음 켤 때만 곡 이름을 잠깐 보여줌 (영화 크레딧처럼)
+          credited = true; b.classList.add('is-credit');
+          setTimeout(function () { b.classList.remove('is-credit'); }, 4800);
+        }
+      } else stop(OUT);
+    });
+    doc.addEventListener('visibilitychange', function () {
+      if (!a || !on) return;
+      if (doc.hidden) stop(.4); else play();
+    });
+
+    // 다른 페이지(Apps ↔ 메인)로 넘어가도 음악이 이어지도록: 켜 둔 상태와 재생 위치를 기억했다가 다음 페이지에서 이어 틂.
+    // 브라우저가 자동 재생을 막으면 꺼진 채로 두었다가, 화면을 처음 누르는 순간 이어서 나옴
+    var KEY = 'doster-sound';
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ on: on, t: a ? a.currentTime : 0 })); } catch (e) {}
+    });
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (saved && saved.on) {
+      credited = true;                              // 곡 이름은 처음 켤 때만
+      setup();
+      try { a.currentTime = saved.t || 0; } catch (e) {}
+      set(true);
+      var p0 = a.play();
+      var blocked = function () {
+        set(false); a.pause();
+        function resume(e) {
+          doc.removeEventListener('pointerdown', resume, true); doc.removeEventListener('keydown', resume, true);
+          if (!on && !(e.target.closest && e.target.closest('.tune'))) { set(true); play(); }
+        }
+        doc.addEventListener('pointerdown', resume, true); doc.addEventListener('keydown', resume, true);
+      };
+      if (p0 && p0.then) p0.then(function () {
+        if (ac && ac.state === 'suspended') ac.resume().catch(function () {});
+        setTimeout(function () { if (ac && ac.state !== 'running') blocked(); else ramp(VOL, 2.5); }, 300);
+      }, blocked);
+      else ramp(VOL, 2.5);
+    }
+  })();
+
+  /* 13. 🎄 겨울 시즌: 맨 아래(Contact 끝)에 천천히 도는 아스키 크리스마스 트리 + 그걸 그리는 코드
+         트리·선물·바닥은 3D 점들 → 글자 칸에 투영 → 가장 앞의 점만 남김(z-buffer) → 빛 세기에 맞는 글자로.
+         화면에 보일 때만 움직임. 누르면 처음부터 다시 자람 */
+  (function asciiTree() {
+    if (!root.classList.contains('season-winter')) return;
+    var contact = doc.getElementById('contact'), footer = contact && contact.querySelector('.site-footer');
+    if (!footer || !window.Float32Array) return;
+    function k(s) { return '<span class="k">' + s + '</span>'; }
+    function f(s) { return '<span class="f">' + s + '</span>'; }
+    function n(s) { return '<span class="n">' + s + '</span>'; }
+    function v(s) { return '<span class="v">' + s + '</span>'; }
+    function c(s) { return '<span class="c">' + s + '</span>'; }
+    var CODE = [
+      k('function') + ' ' + f('render') + '(t) {',
+      '  ' + k('const') + ' rot = t * ' + v('SPIN') + ';',
+      '  zbuf.' + f('fill') + '(' + v('Infinity') + ');',
+      '  ' + k('for') + ' (' + k('const') + ' p ' + k('of') + ' scene.points) {',
+      '    ' + k('if') + ' (p.born &gt; t) ' + k('continue') + ';  ' + c('// growing'),
+      '    ' + k('const') + ' [col, row, z] = ' + f('project') + '(p, rot);',
+      '    ' + k('if') + ' (z &gt;= zbuf[row][col]) ' + k('continue') + ';',
+      '    zbuf[row][col] = z;  ' + c('// nearest wins'),
+      '    ' + k('const') + ' lit = ' + n('0.14') + ' + ' + n('0.86') + ' * ' + f('light') + '(p, rot);',
+      '    grid[row][col] = ' + v('RAMP') + '[lit * p.ao * ' + n('8') + ' | ' + n('0') + '];',
+      '  }',
+      '  ' + f('draw') + '(grid);',
+      '  ' + f('glow') + '(scene.bulbs, t);',
+      '  ' + f('star') + '(top, t - ' + v('T_STAR') + ');',
+      '  ' + f('requestAnimationFrame') + '(render);',
+      '}'
+    ];
+    var box = doc.createElement('div'), host = contact.querySelector('.contact-title');
+    host = host && host.parentNode;                // LET'S MAKE SOMETHING. 옆 (휴대폰은 아래)
+    box.className = 'xmas';
+    box.innerHTML =
+      '<figure class="xmas-win">' +
+        '<canvas class="xmas-cv" role="img" aria-label="An ASCII Christmas tree made of characters, slowly turning, with twinkling lights and a star. Merry Christmas."></canvas>' +
+        '<figcaption class="xmas-bar"><span class="xmas-file">christmas_tree.js</span><span class="xmas-stat"></span>' +
+          '<span class="xmas-run"><i aria-hidden="true"></i><span class="xmas-state">running</span> <span class="xmas-fps"></span></span></figcaption>' +
+        '<button class="xmas-toggle" type="button" aria-expanded="false" aria-controls="xmas-code"><span class="xmas-toggle-t">View code</span><span class="xmas-toggle-i" aria-hidden="true"></span></button>' +
+        '<div class="xmas-fold" id="xmas-code"><div><pre class="xmas-code"><code>' + CODE.map(function (l) { return '<span class="ln">' + l + '</span>'; }).join('') + '</code></pre></div></div>' +
+      '</figure>';
+    if (host && host !== contact) {                // 제목 + 링크를 한 묶음(왼쪽)으로, 트리는 오른쪽
+      var main = doc.createElement('div'); main.className = 'contact-main';
+      while (host.firstChild) main.appendChild(host.firstChild);
+      host.appendChild(main); host.appendChild(box); host.classList.add('has-xmas');
+    }
+    else contact.insertBefore(box, footer);
+    var cv = box.querySelector('.xmas-cv'), g = cv.getContext('2d');
+    if (!g) { box.remove(); if (host) host.classList.remove('has-xmas'); return; }
+    var toggle = box.querySelector('.xmas-toggle'), codeOpen = false;
+    toggle.addEventListener('click', function () {   // 코드는 접어 두고, 누르면 펼침
+      codeOpen = !codeOpen;
+      box.classList.toggle('is-code', codeOpen);
+      toggle.setAttribute('aria-expanded', codeOpen ? 'true' : 'false');
+      toggle.firstChild.textContent = codeOpen ? 'Hide code' : 'View code';
+    });
+    var statEl = box.querySelector('.xmas-stat'), fpsEl = box.querySelector('.xmas-fps'), stateEl = box.querySelector('.xmas-state');
+    var lines = box.querySelectorAll('.xmas-code .ln');
+    var still = reduceMotion;
+
+    // ── 장면: 점 하나 = [x, y, z, nx, ny, nz, 재료, 그늘(ao), 태어나는 시각] ──
+    var RAMP = '.:-=+*#%@', SPIN = .32, T_STAR = 3.5, TIERS = 5, R0 = .43, LIGHTS = 140;
+    var MATS = [[52, 140, 76], [236, 241, 250], [210, 56, 50], [56, 92, 204], [232, 224, 212], [240, 188, 70], [116, 76, 44]];
+    function rnd() { return Math.random(); }
+    function radius(y) { var fr = (y * TIERS) % 1; return R0 * (1 - y) * (.8 + .2 * (1 - fr)) + .012; }
+    var pts = [];
+    function add(x, y, z, nx, ny, nz, m, ao, born) {
+      var l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1;
+      pts.push(x, y, z, nx / l, ny / l, nz / l, m, ao, born);
+    }
+    for (var y = .03; y < 1; y += 1 / 64) {        // 나무: 5층으로 겹친 원뿔. 바늘잎처럼 반지름·방향을 조금씩 흔듦
+      var r = radius(y), fr = (y * TIERS) % 1, cnt = Math.max(10, Math.round(250 * r / R0));
+      for (var i = 0; i < cnt; i++) {
+        var th = (i + rnd() * .7) / cnt * 6.2832, rj = r * (.88 + rnd() * .16);
+        var ao = (.6 + .4 * (rj / r - .88) / .16) * (.62 + .38 * Math.pow(1 - fr, .7));
+        add(Math.cos(th) * rj, y, Math.sin(th) * rj,
+            Math.cos(th) + (rnd() - .5) * .6, .45 + fr * .3 + (rnd() - .5) * .5, Math.sin(th) + (rnd() - .5) * .6,
+            rnd() < .05 ? 1 : 0, Math.min(1.05, ao + .12), .25 + y * 2.9 + rnd() * .25);
+      }
+    }
+    for (var ty = -.03; ty < .04; ty += .012) for (i = 0; i < 40; i++) {   // 줄기
+      var a0 = i / 40 * 6.2832; add(Math.cos(a0) * .05, ty, Math.sin(a0) * .05, Math.cos(a0), 0, Math.sin(a0), 6, .8, .1);
+    }
+    [[-.31, .12, .19, .15, .17, 2], [.05, -.31, .18, .17, .18, 3], [.32, .14, .16, .12, .18, 4]].forEach(function (p, bi) {   // 선물 상자 셋 + 금색 리본
+      var cx = p[0], cz = p[1], w = p[2] / 2, hgt = p[3], d = p[4] / 2, st = .0105, born = T_STAR + .1 + bi * .22;
+      function ribbon(x, z) { return Math.abs(x - cx) < w * .16 || Math.abs(z - cz) < d * .16 ? 5 : p[5]; }
+      for (var x = -w; x <= w; x += st) for (var z = -d; z <= d; z += st) add(cx + x, hgt - .04, cz + z, 0, 1, 0, ribbon(cx + x, cz + z), 1, born);
+      for (var yy = -.04; yy <= hgt - .04; yy += st) {
+        for (x = -w; x <= w; x += st) { add(cx + x, yy, cz - d, 0, 0, -1, ribbon(cx + x, 99), .92, born); add(cx + x, yy, cz + d, 0, 0, 1, ribbon(cx + x, 99), .92, born); }
+        for (z = -d; z <= d; z += st) { add(cx - w, yy, cz + z, -1, 0, 0, ribbon(99, cz + z), .92, born); add(cx + w, yy, cz + z, 1, 0, 0, ribbon(99, cz + z), .92, born); }
+      }
+    });
+    var P = new Float32Array(pts); pts = null;
+    var BULB_COLS = [[255, 226, 170], [255, 176, 84], [255, 84, 84], [255, 120, 196], [110, 160, 255], [180, 140, 255], [255, 226, 170]];
+    var bulbs = [];
+    for (i = 0; i < LIGHTS; i++) {                 // 전구 140개: 나선을 따라 감고 조금씩 흩뜨림
+      var u = (i + .5) / LIGHTS, by = .06 + u * .86, bt = u * 6.2832 * 6.5 + (i % 3) * 2.1 + rnd() * .5, br = radius(by) * 1.02 + .012;
+      bulbs.push({ x: Math.cos(bt) * br, y: by, z: Math.sin(bt) * br, c: i % BULB_COLS.length, ph: rnd() * 6.28, sp: 1.2 + rnd() * 2.4, born: .55 + by * 2.9 });
+    }
+
+    // ── 화면 크기에 맞춘 글자 칸 ──
+    var COLS = 88, W = 0, H = 0, CW, CH, ROWS, dpr, S, CX, BY, D = 4, PITCH = .19, cp = Math.cos(PITCH), sp = Math.sin(PITCH);
+    var SUN = (function () { var x = -.55, y = .58, z = -.62, l = Math.sqrt(x * x + y * y + z * z); return [x / l, y / l, z / l]; })();
+    var atlas, AW, AH, zbuf, cell, lev, gZ, gCell, gLev, glows = [], starGlow, flakes = [];
+    function sprite(rgb, size) {
+      var s = doc.createElement('canvas'); s.width = s.height = size;
+      var x = s.getContext('2d'), h = size / 2, gr = x.createRadialGradient(h, h, 0, h, h, h);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.12, 'rgba(' + rgb + ',.95)');
+      gr.addColorStop(.4, 'rgba(' + rgb + ',.28)'); gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+      x.fillStyle = gr; x.fillRect(0, 0, size, size); return s;
+    }
+    function layout() {
+      var w = cv.clientWidth; if (!w || w === W) return;
+      W = w; H = Math.round(W * 1.1); cv.style.height = H + 'px';
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      CW = W / COLS; CH = CW * 1.62; ROWS = Math.floor(H / CH);
+      S = W * .66; CX = W / 2; BY = H * .765;
+      AW = Math.ceil(CW * dpr); AH = Math.ceil(CH * dpr);   // 글자 그림 묶음: 재료 7 × 밝기 9
+      atlas = doc.createElement('canvas'); atlas.width = AW * 9; atlas.height = AH * MATS.length;
+      var ax = atlas.getContext('2d');
+      ax.font = '600 ' + (CH * dpr * .95).toFixed(1) + 'px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+      ax.textAlign = 'center'; ax.textBaseline = 'middle';
+      MATS.forEach(function (m, mi) {
+        for (var L = 0; L < 9; L++) {
+          var t = L / 8, fct = .3 + .75 * t, hi = mi === 0 ? t * t * .45 : 0;   // 잎은 밝을수록 연두빛
+          var rr = Math.min(255, m[0] * fct * (1 - hi) + 190 * hi), gg = Math.min(255, m[1] * fct * (1 - hi) + 235 * hi), bb = Math.min(255, m[2] * fct * (1 - hi) + 150 * hi);
+          ax.fillStyle = 'rgb(' + (rr | 0) + ',' + (gg | 0) + ',' + (bb | 0) + ')';
+          ax.fillText(RAMP[L], L * AW + AW / 2, mi * AH + AH / 2);
+        }
+      });
+      var N = COLS * ROWS;
+      zbuf = new Float32Array(N); cell = new Int8Array(N); lev = new Uint8Array(N);
+      gZ = new Float32Array(N); gCell = new Int8Array(N); gLev = new Uint8Array(N);
+      gZ.fill(Infinity); gCell.fill(-1);
+      for (var x = -.62; x <= .62; x += .006) for (var z = -.62; z <= .62; z += .006) {   // 눈 덮인 바닥 (돌아도 모양이 같아서 한 번만 계산)
+        var rr2 = x * x + z * z; if (rr2 > .62 * .62) continue;
+        var px = proj(x, -.045, z); if (!px) continue;
+        var id = px[1] * COLS + px[0];
+        if (px[2] < gZ[id]) {
+          gZ[id] = px[2]; gCell[id] = 1;
+          var edge = Math.sqrt(rr2) / .62, noise = (Math.sin(x * 91 + z * 37) + Math.sin(x * 23 - z * 71)) * .5;
+          gLev[id] = Math.max(0, Math.min(4, Math.round(2.6 - edge * 2.2 + noise + (rr2 < .2 ? -.6 : 0) - (px[2] < 0 ? 0 : .5))));
+        }
+      }
+      glows = BULB_COLS.map(function (c) { return sprite(c.join(','), 64); });
+      starGlow = sprite('255,206,120', 128);
+      flakes = [];
+      for (i = 0; i < 64; i++) flakes.push({ x: rnd() * W, y: rnd() * H, vy: H * (.018 + rnd() * .035), sw: 4 + rnd() * 10, ph: rnd() * 6.28, ch: '*+·.'[rnd() * 4 | 0], a: .2 + rnd() * .55 });
+    }
+    function proj(x, y, z) {                       // 0도에서의 투영 (바닥용)
+      var sy = y * cp + z * sp, d = z * cp - y * sp, kk = D / (D + d);
+      var col = (CX + x * S * kk) / CW | 0, row = (BY - sy * S * kk) / CH | 0;
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return null;
+      return [col, row, d];
+    }
+
+    // ── 그리기 ──
+    var t = 0, raf = 0, last = 0, visible = false, seen = false, glyphs = 0, rot = 0;
+    var fpsN = 0, fpsT = 0, fps = 0, uiT = 0, lineI = 0, lineT = 0;
+    var year = (function () { var d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); })();
+    function render(dt) {
+      rot = t * SPIN + .6;
+      var c0 = Math.cos(rot), s0 = Math.sin(rot), i, id;
+      zbuf.set(gZ); cell.set(gCell); lev.set(gLev);
+      for (i = 0; i < P.length; i += 9) {
+        if (P[i + 8] > t) continue;               // 아직 안 자람
+        var x = P[i], y = P[i + 1], z = P[i + 2];
+        var rx = x * c0 - z * s0, rz = x * s0 + z * c0;
+        var sy = y * cp + rz * sp, d = rz * cp - y * sp, kk = D / (D + d);
+        var col = (CX + rx * S * kk) / CW | 0, row = (BY - sy * S * kk) / CH | 0;
+        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) continue;
+        id = row * COLS + col;
+        if (d >= zbuf[id]) continue;              // 더 앞에 있는 점이 이김
+        zbuf[id] = d;
+        var nx = P[i + 3], ny = P[i + 4], nz = P[i + 5];
+        var nrx = nx * c0 - nz * s0, nrz = nx * s0 + nz * c0;
+        var lit = .14 + .86 * Math.max(0, nrx * SUN[0] + (ny * cp + nrz * sp) * SUN[1] + (nrz * cp - ny * sp) * SUN[2]);
+        cell[id] = P[i + 6]; lev[id] = Math.min(8, Math.round(lit * P[i + 7] * 8));
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      // 떨어지는 눈 (글자)
+      g.font = (CH * dpr * .9).toFixed(1) + 'px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#f4f1ec';
+      for (i = 0; i < flakes.length; i++) {
+        var fl = flakes[i]; fl.y += fl.vy * dt; fl.ph += dt * .8;
+        if (fl.y > H + 10) { fl.y = -10; fl.x = rnd() * W; }
+        g.globalAlpha = fl.a; g.fillText(fl.ch, (fl.x + Math.sin(fl.ph) * fl.sw) * dpr, fl.y * dpr);
+      }
+      g.globalAlpha = 1; glyphs = 0;
+      for (var row2 = 0; row2 < ROWS; row2++) {
+        var oy = Math.round(row2 * CH * dpr);
+        for (var col2 = 0; col2 < COLS; col2++) {
+          id = row2 * COLS + col2; var m = cell[id]; if (m < 0) continue;
+          g.drawImage(atlas, lev[id] * AW, m * AH, AW, AH, Math.round(col2 * CW * dpr), oy, AW, AH); glyphs++;
+        }
+      }
+      // 빛: 전구 · 나선을 타고 내려오는 반짝임 · 별
+      g.globalCompositeOperation = 'lighter';
+      var cell2 = CW * dpr;
+      for (i = 0; i < bulbs.length; i++) {
+        var b = bulbs[i]; if (b.born > t) continue;
+        var q = place(b.x, b.y, b.z, c0, s0); if (!q || q[2] > zbuf[q[3]] + .035) continue;
+        var tw = still ? .85 : .55 + .45 * Math.sin(t * b.sp + b.ph), sz = cell2 * (3.2 + tw * 2.2);
+        g.globalAlpha = .55 + .45 * tw; g.drawImage(glows[b.c], q[0] - sz / 2, q[1] - sz / 2, sz, sz);
+      }
+      if (!still && t > T_STAR) {
+        var sp0 = ((t - T_STAR) % 5) / 5;
+        for (var j = 0; j < 16; j++) {
+          var s1 = sp0 - j * .006; if (s1 < 0) break;
+          var cy = .95 - s1 * .88, ct = s1 * 6.2832 * 2.4 + 1.2, crr = radius(cy) * 1.07;
+          var q2 = place(Math.cos(ct) * crr, cy, Math.sin(ct) * crr, c0, s0); if (!q2 || q2[2] > zbuf[q2[3]] + .05) continue;
+          var a2 = (1 - j / 16), sz2 = cell2 * (4.6 * a2 + 1);
+          g.globalAlpha = a2 * .9; g.drawImage(glows[0], q2[0] - sz2 / 2, q2[1] - sz2 / 2, sz2, sz2);
+        }
+      }
+      if (t > T_STAR) {
+        var st = Math.min(1, (t - T_STAR) / .6), pop = st < 1 ? 1 + Math.sin(st * Math.PI) * .5 : 1;
+        var sx = CX * dpr, syy = (BY - (1.05 * cp) * S * (D / (D - 1.05 * sp))) * dpr, pulse = still ? 1 : .9 + .1 * Math.sin(t * 2.2);
+        var big = cell2 * 16 * pop * pulse;
+        g.globalAlpha = .85 * st; g.drawImage(starGlow, sx - big / 2, syy - big / 2, big, big);
+        var ray = g.createLinearGradient(0, 0, 0, syy);
+        ray.addColorStop(0, 'rgba(255,214,140,0)'); ray.addColorStop(1, 'rgba(255,214,140,.55)');
+        g.globalAlpha = st; g.fillStyle = ray; g.fillRect(sx - dpr * .6, 0, dpr * 1.2, syy);
+        var hr = g.createLinearGradient(sx - cell2 * 9, 0, sx + cell2 * 9, 0);
+        hr.addColorStop(0, 'rgba(255,214,140,0)'); hr.addColorStop(.5, 'rgba(255,224,170,.7)'); hr.addColorStop(1, 'rgba(255,214,140,0)');
+        g.fillStyle = hr; g.fillRect(sx - cell2 * 9, syy - dpr * .6, cell2 * 18, dpr * 1.2);
+        g.globalCompositeOperation = 'source-over';
+        g.save(); g.translate(sx, syy); g.rotate(still ? 0 : Math.sin(t * .8) * .08); g.scale(pop, pop);
+        g.beginPath();
+        for (j = 0; j < 10; j++) { var ang = -Math.PI / 2 + j * Math.PI / 5, rad = (j % 2 ? .42 : 1) * cell2 * 2.6; g.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad); }
+        g.closePath(); g.fillStyle = '#ffd88a'; g.globalAlpha = st; g.fill();
+        g.scale(.5, .5); g.fillStyle = '#fff6df'; g.fill(); g.restore();
+      }
+      // 글씨
+      g.globalCompositeOperation = 'source-over';
+      var ta = Math.max(0, Math.min(1, (t - T_STAR - .6) / 1.2));
+      if (ta > 0) {
+        var fs = Math.max(11, W * .03), msg = 'MERRY CHRISTMAS', gap = fs * 1.05;
+        g.font = '500 ' + (fs * dpr).toFixed(1) + 'px ui-monospace, "SF Mono", Menlo, monospace';
+        g.globalAlpha = ta; g.fillStyle = '#e8a85a';
+        for (j = 0; j < msg.length; j++) g.fillText(msg[j], (CX + (j - (msg.length - 1) / 2) * gap) * dpr, H * .918 * dpr);
+        g.font = (fs * .62 * dpr).toFixed(1) + 'px ui-monospace, Menlo, monospace'; g.fillStyle = 'rgba(232,168,90,.45)';
+        g.fillText('— ' + String(year).split('').join(' ') + ' —', CX * dpr, H * .96 * dpr);
+      }
+      g.globalAlpha = .8; g.fillStyle = '#e8a85a'; g.textAlign = 'right';
+      g.font = (Math.max(9, W * .018) * dpr).toFixed(1) + 'px ui-monospace, Menlo, monospace';
+      g.fillText('● t ' + t.toFixed(2), (W - 14) * dpr, 22 * dpr);
+      g.globalAlpha = 1; g.textAlign = 'center';
+    }
+    function place(x, y, z, c0, s0) {             // 3D 점 → 화면 좌표 + 깊이 + 칸 번호
+      var rx = x * c0 - z * s0, rz = x * s0 + z * c0;
+      var sy = y * cp + rz * sp, d = rz * cp - y * sp, kk = D / (D + d);
+      var px = CX + rx * S * kk, py = BY - sy * S * kk, col = px / CW | 0, row = py / CH | 0;
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return null;
+      return [px * dpr, py * dpr, d, row * COLS + col];
+    }
+    function ui(now) {
+      statEl.textContent = 'rot ' + ((rot * 180 / Math.PI) % 360).toFixed(1) + '° · lights ' + LIGHTS + ' · glyphs ' + glyphs.toLocaleString('en-US');
+      fpsEl.textContent = still ? '' : fps + ' fps';
+      stateEl.textContent = still ? 'paused' : 'running';
+    }
+    function frame(now) {
+      raf = 0;
+      var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+      t += dt; render(dt);
+      fpsN++; if (now - fpsT > 500) { fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; }
+      if (now - uiT > 250) { uiT = now; ui(now); }
+      if (codeOpen && now - lineT > 340) {                     // 지금 '실행 중'인 줄 표시
+        lineT = now; lines[lineI].classList.remove('is-on');
+        lineI = lineI >= 14 ? 1 : lineI + 1; if (lineI === 11 && Math.random() < .7) lineI = 4;
+        lines[lineI].classList.add('is-on');
+      }
+      if (visible && !doc.hidden) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!still && !raf && visible && !doc.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    function drawStill() { t = 9; render(0); ui(0); lines[8].classList.add('is-on'); }
+    layout();
+    if (still) drawStill();
+    window.addEventListener('resize', function () { var w0 = W; layout(); if (W !== w0 && (still || !raf)) { if (still) drawStill(); else render(0); } }, { passive: true });
+    doc.addEventListener('visibilitychange', start);
+    cv.addEventListener('click', function () { if (!still) { t = 0; start(); } });   // 누르면 처음부터 다시 자람
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        visible = en[0].isIntersecting;
+        if (visible && !seen) { seen = true; box.classList.add('is-in'); }
+        start();
+      }, { rootMargin: '80px 0px' }).observe(box);
+    } else { visible = true; box.classList.add('is-in'); start(); }
+  })();
 
   /* 8. 푸터 연도 자동 */
   var year = doc.getElementById('year');

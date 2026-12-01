@@ -1408,8 +1408,8 @@
     }, reduceMotion ? 0 : 280);
   }
 
-  /* ---------- 자유 이동 (내 사이트에서만): W A S D 로 걷기 · Space 점프 · W 두 번 (또는 Shift) 달리기 ---------- */
-  const FREE_WALK = !/(^|\.)dostervibes\.kro\.kr$/.test(location.hostname);
+  /* ---------- 자유 이동 (두 사이트 모두, 키보드가 있는 컴퓨터에서): W A S D 로 걷기 · Space 점프 · W 두 번 (또는 Shift) 달리기 ---------- */
+  const FREE_WALK = true;
   const PLAYER_R = 0.28, WALK = 1.7, RUN = 3.9, GRAV = 9.8, JUMP_V = 3.3;
   const keys = new Set(), vel = new THREE.Vector2();
   let free = null, lastW = 0, runLatch = false, lastFree = 0, texTick = 0, bob = 0, seatedAt = null;
