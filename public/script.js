@@ -757,10 +757,12 @@
     cueTimer = setTimeout(cueCheck, CUE_DELAY);
   }
 
-  /* 9. 🎄 겨울 시즌: 첫 화면에 아주 옅은 눈 (12/1 ~ 1/6 에만, '움직임 줄이기' 설정이면 끔)
+  /* 9. 🎄 겨울 시즌: 첫 화면에 눈 + 위쪽에 늘어진 전구 줄 (12/1 ~ 1/6 에만)
+        '움직임 줄이기' 설정이면 눈은 없이 전구만 가만히 켜 둠.
         첫 화면이 보일 때만 그리고, 다른 탭이거나 아래로 내려가면 멈춰서 배터리를 아낌 */
-  (function snow() {
-    if (!root.classList.contains('season-winter') || reduceMotion || !hero) return;
+  (function winter() {
+    if (!root.classList.contains('season-winter') || !hero) return;
+    var still = reduceMotion;
     var canvas = doc.createElement('canvas');
     canvas.className = 'snow';
     canvas.setAttribute('aria-hidden', 'true');
@@ -768,44 +770,97 @@
     hero.insertBefore(canvas, media ? media.nextSibling : hero.firstChild);
     var ctx = canvas.getContext('2d');
     if (!ctx) { canvas.remove(); return; }
-    var flakes = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true;
+
+    function sprite(r, g, b) {                     // 흐릿한 빛 한 장을 미리 그려 두고 재사용 (색별로)
+      var c = doc.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d'), rg = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      rg.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+      rg.addColorStop(.18, 'rgba(' + r + ',' + g + ',' + b + ',.75)');
+      rg.addColorStop(.5, 'rgba(' + r + ',' + g + ',' + b + ',.22)');
+      rg.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+      x.fillStyle = rg; x.fillRect(0, 0, 64, 64); return c;
+    }
+    var soft = sprite(255, 244, 230);
+    var bulbs = [sprite(255, 178, 92), sprite(255, 178, 92), sprite(255, 214, 150), sprite(255, 96, 64), sprite(255, 150, 70)];   // 호박색 위주 + 가끔 붉은 전구
+
+    var flakes = [], strings = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true;
     function flake(top) {
-      var z = Math.random();                       // 0 = 멀리(작고 느림) · 1 = 가까이
-      return { x: Math.random() * w, y: top ? -10 : Math.random() * h, r: .6 + z * 1.8, vy: 12 + z * 26,
-               sway: 6 + Math.random() * 14, ph: Math.random() * 6.28, sp: .3 + Math.random() * .5, a: .25 + z * .45 };
+      var z = Math.random(), bokeh = Math.random() < .18;   // 18% 는 초점 밖 눈송이: 크고 흐릿하게
+      return { x: Math.random() * w, y: top ? -12 : Math.random() * h,
+               r: bokeh ? 5 + z * 6 : 1 + z * 2.6, vy: bokeh ? 34 + z * 24 : 16 + z * 34,
+               sway: 6 + Math.random() * 18, ph: Math.random() * 6.28, sp: .3 + Math.random() * .6,
+               a: bokeh ? .22 + z * .16 : .45 + z * .45, bokeh: bokeh };
+    }
+    function garland() {                           // 화면 위쪽 양끝에 걸린 전구 줄 두 가닥 (가운데가 처짐)
+      strings = [];
+      var top = Math.max(64, h * .075), gap = w < 700 ? 24 : 34;
+      [[top, h * .07, 0], [top + h * .035, h * .1, .5]].forEach(function (s, k) {
+        var y0 = s[0], sag = s[1], pts = [], n = Math.ceil((w + 40) / gap);
+        for (var i = 0; i <= n; i++) {
+          var t = i / n, x = -20 + t * (w + 40), y = y0 + sag * 4 * t * (1 - t);
+          pts.push({ x: x, y: y + 5, s: bulbs[(i * 7 + k * 3) % bulbs.length], ph: Math.random() * 6.28, sp: .6 + Math.random() * 1.4,
+                     big: (w < 700 ? 15 : 20) + Math.random() * 8 });
+        }
+        strings.push({ y0: y0, sag: sag, pts: pts });
+      });
     }
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = hero.clientWidth; h = hero.clientHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-      var n = Math.round(clamp(w / 18, 24, 80));
+      var n = still ? 0 : Math.round(clamp(w / 5, 80, 260));
       while (flakes.length < n) flakes.push(flake(false));
       flakes.length = n;
+      garland();
+      if (still) draw(0, 0);
+    }
+    function draw(t, dt) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      // 전구 줄: 가는 전선 + 깜빡이는 전구 (빛은 더해지듯 겹침)
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = .45;
+      ctx.strokeStyle = '#1a120c'; ctx.lineWidth = 1;
+      strings.forEach(function (s) {
+        ctx.beginPath();
+        for (var i = 0; i <= 40; i++) { var u = i / 40; ctx.lineTo(-20 + u * (w + 40), s.y0 + s.sag * 4 * u * (1 - u)); }
+        ctx.stroke();
+      });
+      ctx.globalCompositeOperation = 'lighter';
+      strings.forEach(function (s) {
+        s.pts.forEach(function (p) {
+          var tw = still ? 1 : .72 + .28 * Math.sin(t / 1000 * p.sp + p.ph);
+          ctx.globalAlpha = .7 * tw; ctx.drawImage(p.s, p.x - p.big, p.y - p.big, p.big * 2, p.big * 2);   // 번지는 빛
+          ctx.globalAlpha = tw; ctx.drawImage(p.s, p.x - 4.5, p.y - 4.5, 9, 9);                       // 전구 알
+        });
+      });
+      // 눈
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#fffaf2';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt; f.ph += f.sp * dt;
+        if (f.y > h + 12) { flakes[i] = f = flake(true); }
+        ctx.globalAlpha = f.a;
+        var fx = f.x + Math.sin(f.ph) * f.sway;
+        if (f.bokeh) { ctx.drawImage(soft, fx - f.r * 2, f.y - f.r * 2, f.r * 4, f.r * 4); continue; }
+        ctx.beginPath(); ctx.arc(fx, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
     function frame(t) {
       raf = 0;
       var dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = '#fffaf2';
-      for (var i = 0; i < flakes.length; i++) {
-        var f = flakes[i];
-        f.y += f.vy * dt; f.ph += f.sp * dt;
-        if (f.y > h + 6) { flakes[i] = f = flake(true); }
-        ctx.globalAlpha = f.a;
-        ctx.beginPath(); ctx.arc(f.x + Math.sin(f.ph) * f.sway, f.y, f.r, 0, 6.2832); ctx.fill();
-      }
+      draw(t, dt);
       if (visible && !doc.hidden) raf = requestAnimationFrame(frame);
     }
-    function start() { if (!raf && visible && !doc.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    function start() { if (!still && !raf && visible && !doc.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
     resize();
     window.addEventListener('resize', resize, { passive: true });
     doc.addEventListener('visibilitychange', start);
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (en) { visible = en[0].isIntersecting; start(); }).observe(hero);
     }
-    reduceMQ.addEventListener && reduceMQ.addEventListener('change', function (e) {
-      if (e.matches) { visible = false; canvas.remove(); }
+    if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', function (e) {
+      if (e.matches) { still = true; flakes.length = 0; draw(0, 0); }
     });
     start();
     requestAnimationFrame(function () { canvas.classList.add('is-on'); });
