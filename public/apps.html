@@ -13,14 +13,14 @@
   <link rel="stylesheet" href="style.css">
   <title>Apps — DOSTER</title>
   <link rel="canonical" href="https://dostervibes.kro.kr/apps.html">
-  <meta name="description" content="Free Mac apps made by DOSTER (Dohyeon): ABS Radio Maker and Sampl Moa. Download the latest version.">
+  <meta name="description" content="Free Mac apps made by DOSTER (Dohyeon): Sampl Moa and ABS Radio Maker. Download the latest version.">
   <meta name="theme-color" content="#0c0c0c">
   <meta name="application-name" content="DOSTER">
   <!-- 링크 공유 미리보기. 주소는 사이트마다 다름: 친구 서버 쪽은 dostervibes.kro.kr -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="DOSTER">
   <meta property="og:title" content="Apps — DOSTER">
-  <meta property="og:description" content="Free Mac apps made by DOSTER: ABS Radio Maker and Sampl Moa.">
+  <meta property="og:description" content="Free Mac apps made by DOSTER: Sampl Moa and ABS Radio Maker.">
   <meta property="og:url" content="https://dostervibes.kro.kr/apps.html">
   <meta property="og:image" content="https://dostervibes.kro.kr/images/share/doster.jpg?v=7af510ff">
   <meta property="og:image:type" content="image/jpeg">
@@ -85,20 +85,95 @@
           모두 무료이고, 최신 버전을 바로 내려받을 수 있어요.
         </p>
         <ol class="room-index apps-index">
-          <li class="reveal"><a href="#app-abs"><span class="num">01</span><span class="name">ABS Radio Maker</span><span class="desc">Radio, made visible</span></a></li>
-          <li class="reveal" style="--d:.06s"><a href="#app-samplmoa"><span class="num">02</span><span class="name">Sampl Moa</span><span class="desc">Every sample, one place</span></a></li>
+          <li class="reveal"><a href="#app-samplmoa"><span class="num">01</span><span class="name">Sampl Moa</span><span class="desc">Every sample, one place</span></a></li>
+          <li class="reveal" style="--d:.06s"><a href="#app-abs"><span class="num">02</span><span class="name">ABS Radio Maker</span><span class="desc">Radio, made visible</span></a></li>
         </ol>
       </div>
     </section>
 
-    <!-- ═════ 01 ABS Radio Maker ═════ -->
-    <section class="app" id="app-abs" data-theme="dark" data-repo="Lantern111/ABS-Radio-Maker" aria-labelledby="app-abs-title">
+    <!-- ═════ 01 Sampl Moa ═════ -->
+    <section class="app" id="app-samplmoa" data-theme="dark" data-repo="Lantern111/Sampl_Moa" aria-labelledby="app-samplmoa-title">
+      <div class="wrap">
+        <div class="app-head">
+          <img class="app-icon reveal" src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/icon.png"
+               alt="" width="128" height="128" loading="lazy" decoding="async">
+          <div>
+            <p class="app-num reveal">01 — macOS</p>
+            <h2 class="app-title reveal" id="app-samplmoa-title">Sampl Moa</h2>
+            <p class="app-tagline reveal">All your samples in one place, ready to hear, play and use.</p>
+          </div>
+        </div>
+
+        <div class="app-body">
+          <p class="app-ko reveal" lang="ko">
+            컴퓨터 곳곳에 흩어진 샘플을 한곳에 모아, 바로 듣고 작업 중인 앱으로
+            끌어다 놓을 수 있는 앱입니다. Splice로 받은 샘플을 알아서 찾고,
+            샘플러 모드에서는 패드에 올려 연주하고 녹음할 수도 있어요.
+          </p>
+          <ul class="app-features" lang="ko">
+            <li class="reveal"><span class="f-name">자동 연결</span><span class="f-line">Splice 계정이 여러 개여도, 내 폴더도 한곳에.</span></li>
+            <li class="reveal"><span class="f-name">바로 듣기 · 찾기</span><span class="f-line">파형을 보며 듣고, 종류·팩·장르·BPM으로 골라요.</span></li>
+            <li class="reveal"><span class="f-name">끌어다 놓기</span><span class="f-line">Logic Pro, Final Cut Pro, Premiere Pro, After Effects로.</span></li>
+            <li class="reveal"><span class="f-name">한국어 · English</span><span class="f-line">설정에서 언어를 바꿀 수 있어요.</span></li>
+          </ul>
+        </div>
+
+        <figure class="app-shot reveal-img">
+          <div class="frame"><img src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/screenshot-ko.png"
+               alt="Sampl Moa 창: 종류와 장르로 거를 수 있는 샘플 목록, 사이드바의 팩 목록, 파형을 보여 주는 플레이어"
+               width="1200" height="752" loading="lazy" decoding="async"></div>
+        </figure>
+
+        <!-- 샘플러 모드 -->
+        <div class="app-sub">
+          <div class="app-sub-head">
+            <p class="app-num reveal">Sampler mode — ⇧⌘S</p>
+            <h3 class="app-sub-title reveal">Play your samples<br><em>on 64 pads.</em></h3>
+          </div>
+          <div class="app-body app-body--sub">
+            <p class="app-ko reveal" lang="ko">
+              툴바의 샘플러 버튼(⇧⌘S)을 누르면 목록 아래에 MPC 같은 샘플러가 열려요.
+              샘플을 패드로 끌어다 놓고, MIDI 컨트롤러나 Mac 키보드로 연주하고,
+              메트로놈에 맞춰 녹음한 루프를 그대로 DAW로 보낼 수 있어요.
+            </p>
+            <ul class="app-features" lang="ko">
+              <li class="reveal"><span class="f-name">패드 64개</span><span class="f-line">A~D 뱅크마다 16개, 건반으로 연주하는 소리 하나까지.</span></li>
+              <li class="reveal"><span class="f-name">MIDI 컨트롤러</span><span class="f-line">Akai MPK mini는 꽂자마자, 다른 기기는 매핑해서. 없으면 Mac 키보드로.</span></li>
+              <li class="reveal"><span class="f-name">녹음</span><span class="f-line">카운트인, 탭 템포, 퀀타이즈, 스윙.</span></li>
+              <li class="reveal"><span class="f-name">소리 다듬기</span><span class="f-line">자르기, 원샷·홀드·루프, 피치·속도, 찹, 초크 그룹.</span></li>
+              <li class="reveal"><span class="f-name">믹싱</span><span class="f-line">패드마다 EQ·필터·팬·페이더, 리버브·딜레이·컴프레서, AU 플러그인.</span></li>
+              <li class="reveal"><span class="f-name">DAW로 보내기</span><span class="f-line">루프 전체, 패드별 오디오, 또는 MIDI 파일로.</span></li>
+            </ul>
+          </div>
+          <figure class="app-shot reveal-img">
+            <div class="frame"><img src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/screenshot-sampler-ko.png"
+                 alt="샘플 목록 아래의 샘플러: A~D 뱅크 버튼과 4×4 패드, 선택한 패드의 파형과 재생 모드·템포, 옆쪽의 EQ·이펙트·페이더 채널 스트립"
+                 width="1200" height="754" loading="lazy" decoding="async"></div>
+          </figure>
+        </div>
+
+        <div class="app-get reveal">
+          <a class="app-download" href="https://github.com/Lantern111/Sampl_Moa/releases/latest" data-download>
+            <span class="app-download-t">Download for Mac</span>
+            <span class="app-download-v" data-version>Latest release</span>
+          </a>
+          <p class="app-req">macOS 14 or later · Free · 한국어 / English</p>
+          <p class="app-links">
+            <a href="https://github.com/Lantern111/Sampl_Moa" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Lantern111/Sampl_Moa/releases" target="_blank" rel="noopener">All releases<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ 02 ABS Radio Maker ═════ -->
+    <section class="app" id="app-abs" data-theme="light" data-repo="Lantern111/ABS-Radio-Maker" aria-labelledby="app-abs-title">
       <div class="wrap">
         <div class="app-head">
           <img class="app-icon reveal" src="https://raw.githubusercontent.com/Lantern111/ABS-Radio-Maker/main/docs/icon.png"
                alt="" width="128" height="128" loading="lazy" decoding="async">
           <div>
-            <p class="app-num reveal">01 — macOS</p>
+            <p class="app-num reveal">02 — macOS</p>
             <h2 class="app-title reveal" id="app-abs-title">ABS Radio Maker</h2>
             <p class="app-tagline reveal">Turn a radio show recording into a video where the host talks, listens, and moves.</p>
           </div>
@@ -134,53 +209,6 @@
           <p class="app-links">
             <a href="https://github.com/Lantern111/ABS-Radio-Maker" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
             <a href="https://github.com/Lantern111/ABS-Radio-Maker/releases" target="_blank" rel="noopener">All releases<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═════ 02 Sampl Moa ═════ -->
-    <section class="app" id="app-samplmoa" data-theme="light" data-repo="Lantern111/Sampl_Moa" aria-labelledby="app-samplmoa-title">
-      <div class="wrap">
-        <div class="app-head">
-          <img class="app-icon reveal" src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/icon.png"
-               alt="" width="128" height="128" loading="lazy" decoding="async">
-          <div>
-            <p class="app-num reveal">02 — macOS</p>
-            <h2 class="app-title reveal" id="app-samplmoa-title">Sampl Moa</h2>
-            <p class="app-tagline reveal">All your samples in one place, ready to hear, play and use.</p>
-          </div>
-        </div>
-
-        <div class="app-body">
-          <p class="app-ko reveal" lang="ko">
-            컴퓨터 곳곳에 흩어진 샘플을 한곳에 모아, 바로 듣고 작업 중인 앱으로
-            끌어다 놓을 수 있는 앱입니다. Splice로 받은 샘플을 알아서 찾고,
-            내장 샘플러로 패드에 올려 연주하고 녹음할 수도 있어요.
-          </p>
-          <ul class="app-features" lang="ko">
-            <li class="reveal"><span class="f-name">자동 연결</span><span class="f-line">Splice 계정이 여러 개여도, 내 폴더도 한곳에.</span></li>
-            <li class="reveal"><span class="f-name">바로 듣기 · 찾기</span><span class="f-line">파형을 보며 듣고, 종류·팩·장르·BPM으로 골라요.</span></li>
-            <li class="reveal"><span class="f-name">끌어다 놓기</span><span class="f-line">Logic Pro, Final Cut Pro, Premiere Pro, After Effects로.</span></li>
-            <li class="reveal"><span class="f-name">패드 64개 샘플러</span><span class="f-line">MIDI 컨트롤러나 Mac 키보드로 연주하고 녹음해요.</span></li>
-          </ul>
-        </div>
-
-        <figure class="app-shot reveal-img">
-          <div class="frame"><img src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/screenshot-ko.png"
-               alt="Sampl Moa 창: 종류와 장르로 거를 수 있는 샘플 목록, 사이드바의 팩 목록, 파형을 보여 주는 플레이어"
-               width="1200" height="752" loading="lazy" decoding="async"></div>
-        </figure>
-
-        <div class="app-get reveal">
-          <a class="app-download" href="https://github.com/Lantern111/Sampl_Moa/releases/latest" data-download>
-            <span class="app-download-t">Download for Mac</span>
-            <span class="app-download-v" data-version>Latest release</span>
-          </a>
-          <p class="app-req">macOS 14 or later · Free · 한국어 / English</p>
-          <p class="app-links">
-            <a href="https://github.com/Lantern111/Sampl_Moa" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
-            <a href="https://github.com/Lantern111/Sampl_Moa/releases" target="_blank" rel="noopener">All releases<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
           </p>
         </div>
       </div>

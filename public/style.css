@@ -420,6 +420,9 @@ img { -webkit-touch-callout: none; }   /* 휴대폰: 사진 길게 눌러 저장
 .app-links a { text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color .3s; }
 .app-links a:hover, .app-links a:focus-visible { border-color: var(--fg); }
 
+.app-sub { margin-top: var(--space-l); padding-top: var(--space-m); border-top: 1px solid var(--line); }
+.app-sub-title { font-size: clamp(2rem, 5vw, 4.6rem); font-weight: 600; letter-spacing: -.045em; line-height: 1; }
+.app-body--sub { margin-top: clamp(32px, 5vh, 56px); }
 .app-install { padding-block: var(--space-l); border-top: 1px solid var(--line); }
 .app-install .app-ko { margin-top: 32px; }
 .install-steps { margin-top: var(--space-m); border-top: 1px solid var(--line); max-width: 980px; }
