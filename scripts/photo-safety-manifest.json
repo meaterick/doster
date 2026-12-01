@@ -368,6 +368,11 @@
       "width": 239,
       "height": 360
     },
+    "images/guard/hero-winter.webp": {
+      "sha256": "fdb5033dd88aad344854136fb99392758a8aa13c40befee30224ce6e4a9994b6",
+      "width": 360,
+      "height": 239
+    },
     "images/guard/hero.webp": {
       "sha256": "b5e7c240c46dbbe52b32be27a14f6333c9953638c14fefd20ec2e30c5ac6410d",
       "width": 360,
@@ -437,6 +442,71 @@
       "sha256": "2641f038199d8933ac10ec59bbf22aaad7b296014a853549c3ce342d32e2d1cb",
       "width": 244,
       "height": 360
+    },
+    "images/guard/winter/photo01.webp": {
+      "sha256": "72096ab793a015df053c7b80e050f7d62da807c18917f8e902bde75f9e6f9d30",
+      "width": 242,
+      "height": 360
+    },
+    "images/guard/winter/photo02.webp": {
+      "sha256": "98ae090938c93c288d6a86ba262c12dddd4882b6008aef840d97f7a2bcf06bf2",
+      "width": 245,
+      "height": 360
+    },
+    "images/guard/winter/photo03.webp": {
+      "sha256": "b242498ee3cec026bf120e5f14364d3812f5746beb66207e91f78a1ed6f1496d",
+      "width": 244,
+      "height": 360
+    },
+    "images/guard/winter/photo04.webp": {
+      "sha256": "a330adf3a1ebc3ebae7d6f0d460d3f76fc355dde570b155747aa40ceea9702df",
+      "width": 240,
+      "height": 360
+    },
+    "images/guard/winter/photo05.webp": {
+      "sha256": "8618cd4a8c8b4972490b161652f45c1a1d94305c3d9f215fdd5b7b8c529e1d5e",
+      "width": 288,
+      "height": 360
+    },
+    "images/guard/winter/photo06.webp": {
+      "sha256": "107f567ab67fe3e61888f26dbecb780b1defead4535c89899029eb36df38b1c5",
+      "width": 288,
+      "height": 360
+    },
+    "images/guard/winter/photo08.webp": {
+      "sha256": "d52dfcbb754f3fd2578ef1c2e97ffad5021a79d86b92a157bc8a45ad0f7a4ce9",
+      "width": 239,
+      "height": 360
+    },
+    "images/guard/winter/photo09.webp": {
+      "sha256": "18d6da846cf4f4c7baac41b144cd82c1dbfa1498a1377cf8fbe35fd184e3cd4c",
+      "width": 360,
+      "height": 239
+    },
+    "images/guard/winter/photo10.webp": {
+      "sha256": "2d8d278b0c298314065f4afabfba009b3a74286ca9ab7ba9f3cb217ecd2985e1",
+      "width": 360,
+      "height": 239
+    },
+    "images/guard/winter/photo11.webp": {
+      "sha256": "0e4135d7275b81531103f343c341deb81ee855b6ae6e3150a8fc2ade5f04ebbc",
+      "width": 239,
+      "height": 360
+    },
+    "images/guard/winter/photo12.webp": {
+      "sha256": "aa82b3742aa93e92ed622504fd6a943dd9cca8d040a8f340b0ca5bd10cc6c2da",
+      "width": 239,
+      "height": 360
+    },
+    "images/guard/winter/photo13.webp": {
+      "sha256": "986b166a959f2f266eebaf6743636f4145585d7fd7942aa4ea53eac26a1fb1d8",
+      "width": 360,
+      "height": 239
+    },
+    "images/hero-winter.webp": {
+      "sha256": "331259a72247078dd521e0ada57784f8a1c31d86874b968fb7ac8599961ac7da",
+      "width": 3091,
+      "height": 2048
     },
     "images/hero.webp": {
       "sha256": "2c39fd21a6137b234b14bbb15ae36a4798c631da3b25afa4855b1e032d6bc337",
@@ -638,6 +708,66 @@
       "width": 1440,
       "height": 2127
     },
+    "images/phone/winter/photo01.webp": {
+      "sha256": "5ccb73afb9db6ba90f15f67555870f7db910f1b544e83446fd5020d024c29d9f",
+      "width": 1440,
+      "height": 2145
+    },
+    "images/phone/winter/photo02.webp": {
+      "sha256": "baf7fb631afc37ce1dd4b9a4ff249a083bff90189f45a5523f4bfe0aaa6c4a79",
+      "width": 1440,
+      "height": 2116
+    },
+    "images/phone/winter/photo03.webp": {
+      "sha256": "86a4824f3d56f4dc4759b935683d539faaf738436137fe7eb8f620183d2c7fe9",
+      "width": 1440,
+      "height": 2124
+    },
+    "images/phone/winter/photo04.webp": {
+      "sha256": "ce97623cf025eea1ff79f79d59cf908aa293e5070905625e3cfbeb1642468c96",
+      "width": 1440,
+      "height": 2162
+    },
+    "images/phone/winter/photo05.webp": {
+      "sha256": "c21515ded272d1d3f65491a117a9c24f6eebe54afdca118bf5a2e6d8181208b2",
+      "width": 1440,
+      "height": 1800
+    },
+    "images/phone/winter/photo06.webp": {
+      "sha256": "f6cc176e6859babc7194e84262cd9620cdf7f082f1fbe2a6f4eb193bebed1db5",
+      "width": 1440,
+      "height": 1800
+    },
+    "images/phone/winter/photo08.webp": {
+      "sha256": "f37c0e3612c149b71392f1b3f2e2fc084e33134ff20b5017614a46f9a6ee75b5",
+      "width": 1440,
+      "height": 2173
+    },
+    "images/phone/winter/photo09.webp": {
+      "sha256": "eeba2294073499e6bb092c4547923fe03eae1425ed7087b815eeb4130df909bd",
+      "width": 1440,
+      "height": 955
+    },
+    "images/phone/winter/photo10.webp": {
+      "sha256": "d4c3ef8885d169ba040110b6e41fd0c9d59741a619289d9487d9994c7ae29780",
+      "width": 1440,
+      "height": 954
+    },
+    "images/phone/winter/photo11.webp": {
+      "sha256": "cc04eae6bf6c4b002849f81516affe28340ba464fd90663847719381f5d798f4",
+      "width": 1440,
+      "height": 2173
+    },
+    "images/phone/winter/photo12.webp": {
+      "sha256": "56a1fd3f58a4f910369ba988e7fb379134c4c2ec853f83bc95f24506f1c5838f",
+      "width": 1440,
+      "height": 2172
+    },
+    "images/phone/winter/photo13.webp": {
+      "sha256": "cdae36a74af96ecd60c071d85801cf00cab9bfb3772242e0fdd2bc7bcca9db38",
+      "width": 1440,
+      "height": 955
+    },
     "images/portrait/photo01.webp": {
       "sha256": "0b351f9be28a60000aecc20f504ef0dafc7506bc9cba2876abbe2f99a297b7f0",
       "width": 2447,
@@ -682,6 +812,66 @@
       "sha256": "8697908cd976116851a75f740c457bbb240a954615605cce14f86ec0666976b9",
       "width": 1200,
       "height": 630
+    },
+    "images/winter/photo01.webp": {
+      "sha256": "62f0ba9d85994c5a8ad3f14cd5daf70a0e7a69d3f24a54d52e9c1a2e885fb916",
+      "width": 2256,
+      "height": 3361
+    },
+    "images/winter/photo02.webp": {
+      "sha256": "70a97c013d91e37fcec4cf8273ad083e7633a4f2ad710dab5eb5d1de439de761",
+      "width": 2277,
+      "height": 3346
+    },
+    "images/winter/photo03.webp": {
+      "sha256": "5166281cb067b22fe57ed4e9a8913aaf0a29e00c66964e7147fdc11eb18d624d",
+      "width": 2242,
+      "height": 3307
+    },
+    "images/winter/photo04.webp": {
+      "sha256": "ec31ef378dacfb2610a8c835a8e7a0ac027a37b03d10bef0a10bde353b3334e5",
+      "width": 2249,
+      "height": 3376
+    },
+    "images/winter/photo05.webp": {
+      "sha256": "3b02b321fa289f0de37cda355dec9c01a242bab9dbfed49e6d29ccb554e6a991",
+      "width": 2048,
+      "height": 2560
+    },
+    "images/winter/photo06.webp": {
+      "sha256": "8cce1c53b125636b122c192c94b10b4ac7cdaeca216e1558cf71b017c8d4f117",
+      "width": 1638,
+      "height": 2048
+    },
+    "images/winter/photo08.webp": {
+      "sha256": "52cc66478dc9e9c780eccff930bda771ade0eb40c8d763369436785555911555",
+      "width": 2048,
+      "height": 3091
+    },
+    "images/winter/photo09.webp": {
+      "sha256": "a61ac5677593fc7afb5314163fe6f507ccb7c9e132ec0192a95c3b46e7317291",
+      "width": 3024,
+      "height": 2005
+    },
+    "images/winter/photo10.webp": {
+      "sha256": "c8066ae3c24b34a4b5517d3c78434b13a6f6e8fbe9ea59596b1c0b6bc55f9dbc",
+      "width": 3091,
+      "height": 2048
+    },
+    "images/winter/photo11.webp": {
+      "sha256": "75b1f5a7b24acdbbedf5bf0565e5a45c053d55e324d0670dce4ca6fc909fa326",
+      "width": 2048,
+      "height": 3091
+    },
+    "images/winter/photo12.webp": {
+      "sha256": "bf8b89a351945575e9ca970690ec01da40704ce22dc5bb73a3d375d2e8117d8c",
+      "width": 2005,
+      "height": 3024
+    },
+    "images/winter/photo13.webp": {
+      "sha256": "e7b509bc87cbd68a73cf68b9bac00b73b814e3cd5a7c0f3b63f4c8457b48196b",
+      "width": 3024,
+      "height": 2005
     }
   }
 }
