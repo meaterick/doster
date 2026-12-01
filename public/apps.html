@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<!--
+  DOSTER — apps.html : 직접 만든 Mac 앱 소개 + 다운로드
+  ▶ 앱 추가: <section class="app"> 하나를 통째로 복사해서 이름·설명·저장소 주소(data-repo)만 바꾸면 됩니다.
+  ▶ 다운로드 버튼: data-repo 저장소의 "최신 릴리스"에서 .dmg 파일을 자동으로 찾아 연결합니다.
+     (GitHub에 새 버전을 올리면 이 파일은 고칠 필요 없음. 못 찾으면 릴리스 페이지로 연결)
+  ▶ 아이콘·스크린샷은 각 앱 저장소의 docs/ 폴더 그림을 그대로 불러옵니다 (이 사이트 images/ 에는 넣지 않음).
+-->
+<html lang="en" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet" href="style.css">
+  <title>Apps — DOSTER</title>
+  <link rel="canonical" href="https://dostervibes.kro.kr/apps.html">
+  <meta name="description" content="Free Mac apps made by DOSTER (Dohyeon): ABS Radio Maker and Sampl Moa. Download the latest version.">
+  <meta name="theme-color" content="#0c0c0c">
+  <meta name="application-name" content="DOSTER">
+  <!-- 링크 공유 미리보기. 주소는 사이트마다 다름: 친구 서버 쪽은 dostervibes.kro.kr -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="DOSTER">
+  <meta property="og:title" content="Apps — DOSTER">
+  <meta property="og:description" content="Free Mac apps made by DOSTER: ABS Radio Maker and Sampl Moa.">
+  <meta property="og:url" content="https://dostervibes.kro.kr/apps.html">
+  <meta property="og:image" content="https://dostervibes.kro.kr/images/share/doster.jpg?v=7af510ff">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="DOSTER — a sunset over the sea, shot on film">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="noai, noimageai">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    document.documentElement.className = 'js';
+    setTimeout(function () {
+      if (!window.dosterReady) document.documentElement.classList.remove('js');
+    }, 3000);
+  </script>
+</head>
+
+<body data-theme="light" class="page-apps">
+  <a class="skip-link" href="#apps">Skip to content</a>
+
+  <!-- ───── 상단 메뉴 ───── -->
+  <header class="site-header" id="site-header">
+    <a href="index.html" class="brand" aria-label="DOSTER — back to the entrance">DOSTER</a>
+    <nav class="nav" aria-label="Main">
+      <ul class="nav-list">
+        <li><a href="index.html#exhibition">Exhibition</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="apps.html" aria-current="page">Apps</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+        <li><a href="gallery.html" class="nav-hall">3D Hall ↗</a></li>
+      </ul>
+    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="menu-toggle-open">Menu</span><span class="menu-toggle-close">Close</span>
+    </button>
+  </header>
+
+  <div class="menu" id="menu" hidden>
+    <nav aria-label="Mobile">
+      <ol class="menu-list">
+        <li><a href="index.html#exhibition"><span>01</span>Exhibition</a></li>
+        <li><a href="index.html#about"><span>02</span>About</a></li>
+        <li><a href="apps.html" aria-current="page"><span>03</span>Apps</a></li>
+        <li><a href="index.html#contact"><span>04</span>Contact</a></li>
+        <li><a href="gallery.html"><span>3D</span>Walk the hall</a></li>
+      </ol>
+    </nav>
+  </div>
+
+  <main id="main">
+
+    <!-- ═════ 첫 부분 ═════ -->
+    <section class="apps-intro" id="apps" data-theme="light" aria-labelledby="apps-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">Apps</p>
+        <h1 class="display reveal" id="apps-title">Small tools.<br><em>Made for the work.</em></h1>
+        <!-- ✏️ 소개 글 -->
+        <p class="intro-ko apps-lead reveal" lang="ko" style="--d:.12s">
+          작업하다 필요해서 직접 만든 Mac 앱들입니다.
+          모두 무료이고, 최신 버전을 바로 내려받을 수 있어요.
+        </p>
+        <ol class="room-index apps-index">
+          <li class="reveal"><a href="#app-abs"><span class="num">01</span><span class="name">ABS Radio Maker</span><span class="desc">Radio, made visible</span></a></li>
+          <li class="reveal" style="--d:.06s"><a href="#app-samplmoa"><span class="num">02</span><span class="name">Sampl Moa</span><span class="desc">Every sample, one place</span></a></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═════ 01 ABS Radio Maker ═════ -->
+    <section class="app" id="app-abs" data-theme="dark" data-repo="Lantern111/ABS-Radio-Maker" aria-labelledby="app-abs-title">
+      <div class="wrap">
+        <div class="app-head">
+          <img class="app-icon reveal" src="https://raw.githubusercontent.com/Lantern111/ABS-Radio-Maker/main/docs/icon.png"
+               alt="" width="128" height="128" loading="lazy" decoding="async">
+          <div>
+            <p class="app-num reveal">01 — macOS</p>
+            <h2 class="app-title reveal" id="app-abs-title">ABS Radio Maker</h2>
+            <p class="app-tagline reveal">Turn a radio show recording into a video where the host talks, listens, and moves.</p>
+          </div>
+        </div>
+
+        <div class="app-body">
+          <p class="app-ko reveal" lang="ko">
+            저녁 라디오 방송 녹음을 유튜브용 1920 × 1080 영상으로 만들어 주는 앱입니다.
+            녹음 파일을 넣으면 노래와 말하는 부분을 찾아, 캐릭터가 목소리에 맞춰 말하고
+            눈을 깜빡이고 노래를 따라 움직이게 합니다. 소리를 고르게 다듬어 MP4로 내보내고,
+            사람은 미리보기로 확인하며 잘못 잡힌 곳만 고치면 됩니다.
+          </p>
+          <ul class="app-features" lang="ko">
+            <li class="reveal"><span class="f-name">노래와 말하기 구분</span><span class="f-line">BGM을 깔고 말하는 부분까지 잡아요.</span></li>
+            <li class="reveal"><span class="f-name">말하는 순간 감지</span><span class="f-line">방송 녹음으로 직접 학습시킨 모델이 0.25초마다 판단해요.</span></li>
+            <li class="reveal"><span class="f-name">8밴드 EQ · 플러그인</span><span class="f-line">말하기만, 노래만 따로 걸 수 있어요.</span></li>
+            <li class="reveal"><span class="f-name">유튜브 기준 음량</span><span class="f-line">−14 LUFS에 맞추고 MP4 · M4A · WAV로 내보내요.</span></li>
+          </ul>
+        </div>
+
+        <figure class="app-shot reveal-img">
+          <div class="frame"><img src="https://raw.githubusercontent.com/Lantern111/ABS-Radio-Maker/main/docs/screenshot-main.png"
+               alt="ABS Radio Maker 창: 왼쪽 채널 스트립, 가운데 스튜디오 책상의 캐릭터 미리보기와 말하기·노래 구간 타임라인, 오른쪽 소리 설정"
+               width="1392" height="837" loading="lazy" decoding="async"></div>
+        </figure>
+
+        <div class="app-get reveal">
+          <a class="app-download" href="https://github.com/Lantern111/ABS-Radio-Maker/releases/latest" data-download>
+            <span class="app-download-t">Download for Mac</span>
+            <span class="app-download-v" data-version>Latest release</span>
+          </a>
+          <p class="app-req">macOS 14 or later · Apple silicon &amp; Intel · Free · 앱은 한국어</p>
+          <p class="app-links">
+            <a href="https://github.com/Lantern111/ABS-Radio-Maker" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Lantern111/ABS-Radio-Maker/releases" target="_blank" rel="noopener">All releases<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ 02 Sampl Moa ═════ -->
+    <section class="app" id="app-samplmoa" data-theme="light" data-repo="Lantern111/Sampl_Moa" aria-labelledby="app-samplmoa-title">
+      <div class="wrap">
+        <div class="app-head">
+          <img class="app-icon reveal" src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/icon.png"
+               alt="" width="128" height="128" loading="lazy" decoding="async">
+          <div>
+            <p class="app-num reveal">02 — macOS</p>
+            <h2 class="app-title reveal" id="app-samplmoa-title">Sampl Moa</h2>
+            <p class="app-tagline reveal">All your samples in one place, ready to hear, play and use.</p>
+          </div>
+        </div>
+
+        <div class="app-body">
+          <p class="app-ko reveal" lang="ko">
+            컴퓨터 곳곳에 흩어진 샘플을 한곳에 모아, 바로 듣고 작업 중인 앱으로
+            끌어다 놓을 수 있는 앱입니다. Splice로 받은 샘플을 알아서 찾고,
+            내장 샘플러로 패드에 올려 연주하고 녹음할 수도 있어요.
+          </p>
+          <ul class="app-features" lang="ko">
+            <li class="reveal"><span class="f-name">자동 연결</span><span class="f-line">Splice 계정이 여러 개여도, 내 폴더도 한곳에.</span></li>
+            <li class="reveal"><span class="f-name">바로 듣기 · 찾기</span><span class="f-line">파형을 보며 듣고, 종류·팩·장르·BPM으로 골라요.</span></li>
+            <li class="reveal"><span class="f-name">끌어다 놓기</span><span class="f-line">Logic Pro, Final Cut Pro, Premiere Pro, After Effects로.</span></li>
+            <li class="reveal"><span class="f-name">패드 64개 샘플러</span><span class="f-line">MIDI 컨트롤러나 Mac 키보드로 연주하고 녹음해요.</span></li>
+          </ul>
+        </div>
+
+        <figure class="app-shot reveal-img">
+          <div class="frame"><img src="https://raw.githubusercontent.com/Lantern111/Sampl_Moa/main/docs/screenshot-ko.png"
+               alt="Sampl Moa 창: 종류와 장르로 거를 수 있는 샘플 목록, 사이드바의 팩 목록, 파형을 보여 주는 플레이어"
+               width="1200" height="752" loading="lazy" decoding="async"></div>
+        </figure>
+
+        <div class="app-get reveal">
+          <a class="app-download" href="https://github.com/Lantern111/Sampl_Moa/releases/latest" data-download>
+            <span class="app-download-t">Download for Mac</span>
+            <span class="app-download-v" data-version>Latest release</span>
+          </a>
+          <p class="app-req">macOS 14 or later · Free · 한국어 / English</p>
+          <p class="app-links">
+            <a href="https://github.com/Lantern111/Sampl_Moa" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+            <a href="https://github.com/Lantern111/Sampl_Moa/releases" target="_blank" rel="noopener">All releases<span aria-hidden="true"> ↗</span><span class="visually-hidden"> (opens in a new tab)</span></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════ 처음 열 때 (설치 안내) ═════ -->
+    <section class="app-install" id="install" data-theme="light" aria-labelledby="install-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">Install</p>
+        <h2 class="display display--about reveal" id="install-title">First time<br><em>opening the app.</em></h2>
+        <p class="app-ko reveal" lang="ko">
+          아직 유료 Apple 개발자 인증서로 서명하지 않아서, 처음 열 때 macOS가 경고를 띄워요.
+          한 번만 아래처럼 열면 그다음부터는 그냥 열립니다. 새 버전은 앱 안에서 알려 줘요.
+        </p>
+        <ol class="install-steps" lang="ko">
+          <li class="reveal"><span class="num">01</span><span><b>.dmg</b> 파일을 열고 앱을 <b>응용 프로그램</b> 폴더로 끌어다 놓기</span></li>
+          <li class="reveal"><span class="num">02</span><span>앱을 더블클릭 → 경고 창에서 <b>완료</b> 누르기 (휴지통으로 이동은 누르지 않기)</span></li>
+          <li class="reveal"><span class="num">03</span><span><b>시스템 설정 › 개인정보 보호 및 보안</b>을 열고 아래로 내리기</span></li>
+          <li class="reveal"><span class="num">04</span><span><b>그래도 열기</b> → <b>열기</b> 누르기 (필요하면 Mac 암호 입력)</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ═════ 아래쪽 ═════ -->
+    <section class="contact contact--short" id="contact" data-theme="dark" aria-label="More from DOSTER">
+      <div class="wrap">
+        <ul class="contact-links">
+          <li class="reveal"><a href="index.html">The exhibition<span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li class="reveal" style="--d:.1s"><a href="gallery.html">Walk the 3D hall<span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li class="reveal" style="--d:.2s"><a href="index.html#contact">Contact<span class="arrow" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+      <footer class="site-footer wrap">
+        <p><span class="nw">© <span id="year">2026</span> DOSTER.</span> <span class="nw">Apps by DOSTER (Dohyeon).</span></p>
+        <a href="#apps">Back to top ↑</a>
+      </footer>
+    </section>
+  </main>
+
+  <script src="script.js" defer></script>
+  <script>
+    /* 다운로드 버튼: 각 앱의 최신 릴리스에서 .dmg를 찾아 바로 받게 함. 실패하면 릴리스 페이지로 그대로 연결 */
+    (function () {
+      if (!window.fetch) return;
+      function size(b) { return (b / 1048576).toFixed(1) + ' MB'; }
+      document.querySelectorAll('.app[data-repo]').forEach(function (sec) {
+        var repo = sec.getAttribute('data-repo');
+        var link = sec.querySelector('[data-download]');
+        var label = sec.querySelector('[data-version]');
+        var key = 'doster-release:' + repo, cached = null;
+        function apply(info) {
+          link.href = info.url;
+          link.setAttribute('download', '');
+          label.textContent = info.tag + ' · ' + size(info.size) + ' · .dmg';
+        }
+        /* GitHub API는 방문자당 시간당 60번 제한이 있어서, 한 번 받은 정보는 이 탭에서 30분 동안 다시 씀 */
+        try { cached = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
+        if (cached && Date.now() - cached.at < 1800000) { apply(cached); return; }
+        fetch('https://api.github.com/repos/' + repo + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+          .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+          .then(function (rel) {
+            var dmg = (rel.assets || []).filter(function (a) { return /\.dmg$/i.test(a.name); })[0];
+            if (!dmg) return;
+            var info = { url: dmg.browser_download_url, tag: rel.tag_name || '', size: dmg.size, at: Date.now() };
+            apply(info);
+            try { sessionStorage.setItem(key, JSON.stringify(info)); } catch (e) {}
+          })
+          .catch(function () { /* 그대로 릴리스 페이지로 연결 */ });
+      });
+    })();
+  </script>
+</body>
+</html>

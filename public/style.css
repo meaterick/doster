@@ -386,6 +386,60 @@ img { -webkit-touch-callout: none; }   /* 휴대폰: 사진 길게 눌러 저장
 .layout-center .img-missing { width: min(88vw, 1100px); max-width: 100%; }
 .hs-item .img-missing { width: auto; height: 62vh; }
 
+/* ---------- 15-1. Apps 페이지 (apps.html) ---------- */
+.nav-list a[aria-current="page"] { opacity: 1; text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.apps-intro { padding-top: calc(var(--header-h) + var(--space-l)); padding-bottom: var(--space-m); }
+.apps-lead { margin-left: 0; }
+.apps-index { margin-top: clamp(48px, 9vh, 110px); }
+
+.app { padding-block: var(--space-l); border-top: 1px solid var(--line); }
+.app-head { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: clamp(20px, 3vw, 44px); }
+.app-icon { width: clamp(80px, 9vw, 128px); height: auto; aspect-ratio: 1; }
+.app-num { font: 500 .8125rem/1 var(--mono); letter-spacing: .1em; color: var(--muted); margin-bottom: 14px; }
+.app-title { font-size: clamp(2.6rem, 8vw, 8rem); font-weight: 700; letter-spacing: -.055em; line-height: .9; margin-left: -.04em; }
+.app-tagline { margin-top: 18px; max-width: 34em; font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 1.6vw, 1.45rem); line-height: 1.5; color: var(--muted); text-wrap: balance; }
+
+.app-body { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); margin-top: var(--space-m); }
+.app-ko { grid-column: 1 / 6; max-width: 30em; font-size: clamp(1rem, 1.25vw, 1.125rem); line-height: 1.9; color: var(--muted); word-break: keep-all; }
+.app-features { grid-column: 7 / 13; border-top: 1px solid var(--line); }
+.app-features li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 4px var(--gap); padding-block: 16px; border-bottom: 1px solid var(--line); word-break: keep-all; }
+.f-name { font-weight: 600; letter-spacing: -.01em; }
+.f-line { color: var(--muted); font-size: .9375rem; }
+
+.app-shot { margin-top: var(--space-m); }
+.app-shot .frame { border: 1px solid var(--line); background: rgba(127,127,127,.08); }
+
+.app-get { display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(24px, 4vw, 56px); margin-top: var(--space-m); }
+.app-download { display: inline-flex; flex-direction: column; gap: 6px; padding: 18px 28px; background: var(--fg); color: var(--bg); text-decoration: none; transition: transform .6s var(--ease), opacity .3s; }
+.app-download:hover, .app-download:focus-visible { transform: translateY(-3px); }
+.app-download-t { font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 600; letter-spacing: -.01em; }
+.app-download-t::after { content: " ↓"; }
+.app-download-v { font: 500 .6875rem/1 var(--mono); letter-spacing: .08em; opacity: .7; }
+.app-req { font: 400 .75rem/1.6 var(--mono); letter-spacing: .04em; color: var(--muted); }
+.app-links { display: flex; gap: 24px; width: 100%; font-size: .9375rem; }
+.app-links a { text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; transition: border-color .3s; }
+.app-links a:hover, .app-links a:focus-visible { border-color: var(--fg); }
+
+.app-install { padding-block: var(--space-l); border-top: 1px solid var(--line); }
+.app-install .app-ko { margin-top: 32px; }
+.install-steps { margin-top: var(--space-m); border-top: 1px solid var(--line); max-width: 980px; }
+.install-steps li { display: grid; grid-template-columns: clamp(3rem, 6vw, 5rem) 1fr; align-items: baseline; padding-block: 18px; border-bottom: 1px solid var(--line); font-size: clamp(1rem, 1.3vw, 1.15rem); word-break: keep-all; }
+.install-steps .num { font: 500 .75rem/1 var(--mono); color: var(--muted); letter-spacing: .08em; }
+.install-steps b { font-weight: 600; }
+
+.contact--short { min-height: 0; padding-top: var(--space-l); }
+.contact--short .contact-links { margin-top: 0; }
+
+@media (max-width: 899px) {
+  .app-head { grid-template-columns: 1fr; align-items: start; }
+  .app-body { display: block; }
+  .app-features { margin-top: var(--space-m); }
+  .app-features li { grid-template-columns: 1fr; }
+  .app-shot { margin-inline: calc(var(--pad) * -1); }
+  .app-shot .frame { border-inline: 0; }
+  .app-download { width: 100%; }
+}
+
 /* ---------- 16. 반응형 ---------- */
 @media (max-width: 1100px) {
   .room-text { grid-column: 5 / 13; }
