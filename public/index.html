@@ -46,6 +46,13 @@
   <link rel="preload" as="image" href="images/hero.webp">
   <script>
     document.documentElement.className = 'js';
+    /* 🎄 겨울 시즌: 12월 1일 ~ 1월 6일에만 자동으로 켜짐 (방문자 기기의 날짜 기준).
+       미리보기: 주소 뒤에 ?season=on (강제로 켜기) / ?season=off (끄기) */
+    (function () {
+      var d = new Date(), m = d.getMonth(), on = m === 11 || (m === 0 && d.getDate() <= 6);
+      try { var q = new URLSearchParams(location.search).get('season'); if (q === 'on') on = true; if (q === 'off') on = false; } catch (e) {}
+      if (on) document.documentElement.classList.add('season-winter');
+    })();
     /* 사진 파일이 없을 때 안내 상자를 보여주기 위해 오류를 미리 모아 둠 (script.js가 처리) */
     window.__dosterMissing = [];
     document.addEventListener('error', function (e) {
@@ -129,7 +136,24 @@
         <p class="intro-ko reveal" lang="ko" style="--d:.5s">
           빛은 지나가고, 사람은 떠난다.<br>그래서 나는 셔터를 누른다, 무언가 남도록.
         </p>
+        <!-- 🎄 겨울 시즌에만 보이는 한 줄 -->
+        <p class="intro-season season-only reveal" style="--d:.6s">And in December, the lights stay <em>a little longer.</em></p>
       </div>
+    </section>
+
+    <!-- ═════ 🎄 WINTER (겨울 시즌에만 보임 · 12/1 ~ 1/6) ═════
+         Room 03 — Film 의 "The Christmas Tree" 사진을 그대로 한 번 더 보여줌 (새 사진 파일 없음) -->
+    <section class="season season-only" id="season" data-theme="dark" aria-labelledby="season-title">
+      <div class="wrap">
+        <p class="eyebrow reveal">Winter — Seasonal pick</p>
+        <h2 class="display reveal" id="season-title">Lights in the cold.<br><em>Shot on 800T.</em></h2>
+      </div>
+      <figure class="work layout-center wrap">
+        <div class="frame reveal-img">
+          <img src="images/film/photo06.webp" srcset="images/phone/film/photo06.webp 1440w, images/film/photo06.webp 2048w" sizes="(max-width: 600px) 100vw, 2048px" alt="Winter — a giant Christmas tree and star lights above a crowd" width="1600" height="2000" loading="lazy" decoding="async">
+        </div>
+        <figcaption class="label"><span class="label-title">The Christmas Tree</span><span>Canon QL17 G3</span><span>CineStill 800T</span><span>Seoul, 2025</span><a class="season-link" href="#room-film">Also in Room 03 — Film →</a></figcaption>
+      </figure>
     </section>
 
     <!-- ═════ EXHIBITION 목차 ═════ -->

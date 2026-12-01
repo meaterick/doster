@@ -757,6 +757,60 @@
     cueTimer = setTimeout(cueCheck, CUE_DELAY);
   }
 
+  /* 9. 🎄 겨울 시즌: 첫 화면에 아주 옅은 눈 (12/1 ~ 1/6 에만, '움직임 줄이기' 설정이면 끔)
+        첫 화면이 보일 때만 그리고, 다른 탭이거나 아래로 내려가면 멈춰서 배터리를 아낌 */
+  (function snow() {
+    if (!root.classList.contains('season-winter') || reduceMotion || !hero) return;
+    var canvas = doc.createElement('canvas');
+    canvas.className = 'snow';
+    canvas.setAttribute('aria-hidden', 'true');
+    var media = hero.querySelector('.hero-media');
+    hero.insertBefore(canvas, media ? media.nextSibling : hero.firstChild);
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { canvas.remove(); return; }
+    var flakes = [], w = 0, h = 0, dpr = 1, raf = 0, last = 0, visible = true;
+    function flake(top) {
+      var z = Math.random();                       // 0 = 멀리(작고 느림) · 1 = 가까이
+      return { x: Math.random() * w, y: top ? -10 : Math.random() * h, r: .6 + z * 1.8, vy: 12 + z * 26,
+               sway: 6 + Math.random() * 14, ph: Math.random() * 6.28, sp: .3 + Math.random() * .5, a: .25 + z * .45 };
+    }
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = hero.clientWidth; h = hero.clientHeight;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      var n = Math.round(clamp(w / 18, 24, 80));
+      while (flakes.length < n) flakes.push(flake(false));
+      flakes.length = n;
+    }
+    function frame(t) {
+      raf = 0;
+      var dt = last ? Math.min((t - last) / 1000, .05) : 0; last = t;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#fffaf2';
+      for (var i = 0; i < flakes.length; i++) {
+        var f = flakes[i];
+        f.y += f.vy * dt; f.ph += f.sp * dt;
+        if (f.y > h + 6) { flakes[i] = f = flake(true); }
+        ctx.globalAlpha = f.a;
+        ctx.beginPath(); ctx.arc(f.x + Math.sin(f.ph) * f.sway, f.y, f.r, 0, 6.2832); ctx.fill();
+      }
+      if (visible && !doc.hidden) raf = requestAnimationFrame(frame);
+    }
+    function start() { if (!raf && visible && !doc.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    doc.addEventListener('visibilitychange', start);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { visible = en[0].isIntersecting; start(); }).observe(hero);
+    }
+    reduceMQ.addEventListener && reduceMQ.addEventListener('change', function (e) {
+      if (e.matches) { visible = false; canvas.remove(); }
+    });
+    start();
+    requestAnimationFrame(function () { canvas.classList.add('is-on'); });
+  })();
+
   /* 8. 푸터 연도 자동 */
   var year = doc.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
