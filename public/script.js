@@ -1284,14 +1284,8 @@
     if (!root.classList.contains('season-winter')) return;
     var SRC = 'audio/ditto-christmas.mp3', NAME = 'Ditto, Christmas orchestral arrangement by DOSTER';
     var VOL = .2, IN = 6, OUT = 1.4;               // 볼륨(0~1), 들어오는/나가는 시간(초)
-    var b = doc.createElement('button');
-    b.type = 'button'; b.className = 'tune';
-    b.innerHTML = '<span class="tune-t" aria-hidden="true"><span class="tune-label">Sound</span><span class="tune-credit">Now playing — Ditto, arr. DOSTER</span></span>' +
-      '<svg viewBox="0 0 24 12" aria-hidden="true" focusable="false"><g class="tune-w">' +
-        '<path d="M0 6 Q3 1.5 6 6 T12 6 T18 6 T24 6 T30 6 T36 6 T42 6 T48 6"/></g></svg>';
-    var header = doc.getElementById('site-header'), mt = header && header.querySelector('.menu-toggle');
-    if (!header) return;
-    header.insertBefore(b, mt || null); header.classList.add('has-tune');   // 상단 메뉴 오른쪽 끝 (휴대폰은 Menu 왼쪽)
+    var b = doc.querySelector('#site-header .tune');   // 버튼은 index.html 상단 메뉴에 있음 (메뉴와 같이 처음부터 보이게)
+    if (!b) return;
     var a = null, ac = null, gain = null, on = false, credited = false, stopT = 0, fadeT = 0;
     function set(v) {
       on = v; b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
@@ -1346,7 +1340,6 @@
       if (!a || !on) return;
       if (doc.hidden) stop(.4); else play();
     });
-    setTimeout(function () { b.classList.add('is-ready'); }, reduceMotion ? 0 : 2600);
   })();
 
   /* 13. 🎄 겨울 시즌: 맨 아래(Contact 끝)에 천천히 도는 아스키 크리스마스 트리 + 그걸 그리는 코드

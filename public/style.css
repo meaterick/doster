@@ -568,15 +568,16 @@ html.season-winter .hero::before {
 
 /* 🎵 테마 음악 (script.js 12번): 상단 메뉴 끝에 'Sound' 한 단어 + 가는 물결선. 메뉴 글자와 같은 크기·색.
    꺼져 있으면 선이 평평하고, 켜면 천천히 물결침. 처음 켤 때만 아래에 곡 이름이 잠깐 떴다 사라짐 */
-.site-header.has-tune { justify-content: flex-start; }
-.site-header.has-tune .nav { margin-left: auto; }
+.tune { display: none; }
+html.season-winter .site-header { justify-content: flex-start; }
+html.season-winter .site-header .nav { margin-left: auto; }
+html.season-winter .tune { display: inline-flex; }
 .tune {
-  position: relative; display: inline-flex; align-items: center; gap: 9px; margin-left: clamp(20px, 3vw, 44px); padding: 10px 0;
+  position: relative; align-items: center; gap: 9px; margin-left: clamp(20px, 3vw, 44px); padding: 10px 0;
   border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  font-size: .8125rem; letter-spacing: .02em; opacity: 0; transition: opacity .8s var(--ease-soft);
+  font-size: .8125rem; letter-spacing: .02em; opacity: .8; transition: opacity .3s;
 }
-.tune.is-ready { opacity: .8; }
-.tune.is-ready:hover, .tune.is-ready:focus-visible { opacity: 1; }
+.tune:hover, .tune:focus-visible { opacity: 1; }   /* 다른 메뉴 글자와 똑같이 */
 .tune svg { display: block; width: 22px; height: 11px; overflow: hidden; }
 .tune-w { transform-box: view-box; transform-origin: 50% 50%; transform: scaleY(.08); transition: transform 1.4s var(--ease); }
 .tune.is-on .tune-w { transform: none; }
@@ -590,7 +591,7 @@ html.season-winter .hero::before {
 }
 .tune.is-credit .tune-credit { opacity: .75; transform: none; }
 @media (max-width: 899px) {
-  .site-header.has-tune .tune { margin-left: auto; }
+  html.season-winter .site-header .tune { margin-left: auto; }
   .tune-label { display: none; }                   /* 휴대폰은 물결선만 */
   .tune { padding: 12px 6px; }
 }
