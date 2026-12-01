@@ -866,6 +866,140 @@
     requestAnimationFrame(function () { canvas.classList.add('is-on'); });
   })();
 
+  /* 10. 🎄 겨울 시즌: DOSTER 의 T 위에서 눈사람이 만들어짐 (누르면 움찔움찔) */
+  (function snowman() {
+    if (!root.classList.contains('season-winter') || !heroContent) return;
+    var title = heroContent.querySelector('.hero-title');
+    if (!title || !title.firstChild || title.firstChild.nodeType !== 3) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'snowman';
+    btn.setAttribute('aria-label', 'A snowman on the letter T. Poke it.');
+    btn.innerHTML =
+      '<svg viewBox="0 -14 100 156" aria-hidden="true" focusable="false">' +
+        '<defs>' +
+          '<radialGradient id="sm-snow" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3f0ea"/><stop offset="1" stop-color="#c9ccd6"/></radialGradient>' +
+        '</defs>' +
+        '<g class="sm-body">' +
+          '<ellipse class="sm-shadow" cx="50" cy="139" rx="30" ry="3" fill="rgba(0,0,0,.28)"/>' +
+          '<g class="sm-part sm-base"><circle cx="50" cy="110" r="30" fill="url(#sm-snow)"/></g>' +
+          '<g class="sm-part sm-mid"><circle cx="50" cy="67" r="21" fill="url(#sm-snow)"/>' +
+            '<circle cx="50" cy="60" r="2" fill="#1c1714"/><circle cx="50" cy="68" r="2" fill="#1c1714"/><circle cx="50" cy="76" r="2" fill="#1c1714"/></g>' +
+          '<g class="sm-part sm-arms" stroke="#5a3a24" stroke-width="2.4" stroke-linecap="round" fill="none">' +
+            '<path d="M31 62 L12 50 M18 54 L14 46"/><path d="M69 62 L88 48 M82 52 L88 56"/></g>' +
+          '<g class="sm-part sm-head"><circle cx="50" cy="34" r="15" fill="url(#sm-snow)"/>' +
+            '<g class="sm-eyes"><circle cx="45" cy="31" r="1.9" fill="#1c1714"/><circle cx="55" cy="31" r="1.9" fill="#1c1714"/></g>' +
+            '<path d="M50 35 L64 37.5 L50 39.5 Z" fill="#e8742c"/>' +
+            '<g fill="#1c1714"><circle cx="44" cy="41" r="1"/><circle cx="47.5" cy="42.8" r="1"/><circle cx="52.5" cy="42.8" r="1"/><circle cx="56" cy="41" r="1"/></g></g>' +
+          '<g class="sm-part sm-scarf"><path d="M36 47 C44 52 56 52 64 47 L65 52 C56 57 44 57 35 52 Z" fill="#b3262d"/>' +
+            '<path d="M57 52 L62 70 L55 70 L52 54 Z" fill="#9c1f26"/></g>' +
+          '<g class="sm-part sm-hat"><rect x="33" y="17" width="34" height="4.5" rx="2" fill="#16110e"/>' +
+            '<rect x="38.5" y="-4" width="23" height="22" rx="1.5" fill="#16110e"/><rect x="38.5" y="11" width="23" height="4" fill="#b3262d"/></g>' +
+        '</g>' +
+      '</svg>';
+    heroContent.appendChild(btn);
+
+    var kicker = heroContent.querySelector('.hero-kicker');
+    function place() {
+      title.style.marginTop = '';
+      var box = measure();
+      if (kicker) {                                // 휴대폰처럼 윗줄 글(kicker)과 겹치면 DOSTER 를 그만큼 아래로 띄움
+        var kr = doc.createRange(); kr.selectNodeContents(kicker);
+        var kl = kicker.offsetLeft, kRight = kl + kr.getBoundingClientRect().width, kBottom = kicker.offsetTop + kicker.offsetHeight;
+        if (box.left < kRight && box.left + box.w > kl && kBottom > box.top - 6) {
+          title.style.marginTop = Math.ceil(kBottom - box.top + 10) + 'px';
+          box = measure();
+        }
+      }
+      btn.style.width = box.w.toFixed(1) + 'px'; btn.style.height = box.h.toFixed(1) + 'px';
+      btn.style.left = box.left.toFixed(1) + 'px'; btn.style.top = box.top.toFixed(1) + 'px';
+    }
+    function measure() {                           // T 글자의 윗면(가로획) 가운데에 눈사람 발이 닿게
+      var cs = getComputedStyle(title), size = parseFloat(cs.fontSize) || 80;
+      var lh = parseFloat(cs.lineHeight) || size * .78;
+      var capTop = size * .03;                     // 측정이 안 되는 브라우저용 대략값
+      try {
+        var c = doc.createElement('canvas').getContext('2d');
+        c.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+        var m = c.measureText('T');
+        if (m.fontBoundingBoxAscent && m.actualBoundingBoxAscent) {
+          capTop = (lh - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2 + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent;
+        }
+      } catch (e) {}
+      var r = doc.createRange(); r.setStart(title.firstChild, 3); r.setEnd(title.firstChild, 4);
+      var tr = r.getBoundingClientRect(), ttl = title.getBoundingClientRect();
+      var cx = title.offsetLeft + (tr.left - ttl.left) + tr.width / 2 + size * .03;
+      var h = size * .74, w = h * 100 / 156;
+      return { w: w, h: h, left: cx - w / 2, top: title.offsetTop + capTop - h * (152 / 156) };   // 그림자 줄(y=138)이 글자 윗면에 닿도록
+    }
+    place();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(place);
+    window.addEventListener('resize', place, { passive: true });
+
+    if (reduceMotion) btn.classList.add('is-built');
+    else setTimeout(function () { btn.classList.add('is-building'); }, 2300);   // DOSTER 글자가 다 올라온 뒤 만들기 시작
+    btn.addEventListener('click', function () {
+      btn.classList.remove('is-poke'); void btn.offsetWidth; btn.classList.add('is-poke');
+    });
+    btn.addEventListener('animationend', function (e) { if (e.animationName === 'sm-poke') btn.classList.remove('is-poke'); });
+  })();
+
+  /* 11. 🎄 겨울 시즌: 가끔 루돌프가 끄는 썰매를 탄 산타가 첫 화면 하늘을 지나감 ('움직임 줄이기' 설정이면 안 나옴) */
+  (function santa() {
+    if (!root.classList.contains('season-winter') || reduceMotion || !hero) return;
+    var deer = function (x, y, k) {
+      return '<g class="sl-deer" style="--k:' + k + '"><use href="#sl-deer" x="' + x + '" y="' + y + '" width="71" height="55"/></g>';
+    };
+    var el = doc.createElement('div');
+    el.className = 'santa';
+    el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<svg viewBox="0 0 320 96" focusable="false">' +
+        '<defs>' +
+          '<symbol id="sl-deer" viewBox="0 -8 62 48">' +
+            '<path d="M12 18 C14 13 22 12 30 13 C36 13.5 40 14 42 16 L44 12 C45 9 47 6 50 5 L54 5 C56 6 58 7 59 8.5 C59.5 10 58 10.8 56 10.8 L53 11 C51 13 49 17 46 21 C44 24 40 25 36 25 L20 25 C16 25 12 23 12 18 Z"/>' +
+            '<path d="M49 6 L46 3 L50 4.5 Z M12.5 17 L7 13.5 L9.5 19.5 Z"/>' +
+            '<path d="M50 5 C49 1 47 -2 44 -4 M47.5 0 C46 -1 44.5 -.5 43 1 M46 -2.5 L45.5 -7 M52.5 4.5 C53 0 55 -3 57.5 -5 M54.2 0 L57.5 -1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<path d="M40 23 L48 29 L52 27.5 M37 24 L44 31.5 L48 31 M18 23 L9 27 L5.5 25.5 M21 24 L12 31 L8.5 31" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '</symbol>' +
+          '<radialGradient id="sl-nose"><stop offset="0" stop-color="#ff5a3c" stop-opacity=".9"/><stop offset="1" stop-color="#ff3b2f" stop-opacity="0"/></radialGradient>' +
+        '</defs>' +
+        '<g class="sl-trail" fill="#ffe0a8"><circle cx="6" cy="70" r="1.4"/><circle cx="-4" cy="64" r="1"/><circle cx="-14" cy="74" r="1.2"/><circle cx="-24" cy="67" r=".9"/></g>' +
+        '<g class="sl-all" fill="currentColor">' +
+          '<path d="M24 52 C20 38 30 30 39 34 C45 38 44 48 40 54 Z"/>' +
+          '<path d="M46 56 C43 43 47 33 57 32 C67 33 71 43 69 56 Z"/>' +
+          '<circle cx="58" cy="26" r="6"/>' +
+          '<path d="M52 23 C53 14 61 11 69 16 L74 23 C68 19 63 20 64 24 Z"/><circle cx="75" cy="24" r="2.6"/>' +
+          '<path d="M18 46 C18 40 24 38 30 40 L36 56 L84 56 C90 56 94 52 96 46 L101 46 C100 58 93 66 83 66 L34 66 C24 66 18 58 18 46 Z"/>' +
+          '<path d="M30 66 L30 75 M78 66 L78 75 M12 76 L90 76 C99 76 103 70 101 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M64 42 L80 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>' +
+          '<path d="M80 40 C110 48 130 50 150 49 C172 47 192 43 212 42 C234 40 254 37 274 35" fill="none" stroke="currentColor" stroke-width=".9" opacity=".8"/>' +
+          deer(104, 28, 0) + deer(166, 22, 1) + deer(228, 16, 2) +
+        '</g>' +
+        '<circle class="sl-glow" cx="295.5" cy="35" r="10" fill="url(#sl-nose)"/>' +
+        '<circle cx="295.5" cy="35" r="2.2" fill="#ff3b2f"/>' +
+      '</svg>';
+    hero.insertBefore(el, hero.querySelector('canvas.snow') || hero.querySelector('.hero-content'));
+    // 썰매 전체가 아니라 마지막 루돌프의 코만 따로 움직이므로 코도 같은 박자로 흔들리게 묶음
+    var last = el.querySelectorAll('.sl-deer')[2], nose = el.querySelectorAll('svg > circle');
+    if (last) nose.forEach(function (n) { last.appendChild(n); });
+
+    var visible = true, timer = 0;
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(hero);
+    function fly() {
+      if (!visible || doc.hidden || el.classList.contains('is-flying')) { timer = setTimeout(fly, 5000); return; }
+      el.style.setProperty('--y', (18 + Math.random() * 22).toFixed(1) + '%');   // 하늘 높이를 매번 조금씩 다르게
+      el.classList.add('is-flying');
+    }
+    el.addEventListener('animationend', function (e) {
+      if (e.animationName !== 'santa-fly') return;
+      el.classList.remove('is-flying');
+      timer = setTimeout(fly, 25000 + Math.random() * 25000);                    // 25~50초마다 한 번
+    });
+    timer = setTimeout(fly, 7000);                                                // 처음엔 7초 뒤
+  })();
+
   /* 8. 푸터 연도 자동 */
   var year = doc.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
