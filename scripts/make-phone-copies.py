@@ -23,7 +23,7 @@ PHONE_WIDTH = 1440
 QUALITY = 86
 PUBLIC = Path(__file__).resolve().parent.parent / 'public'
 # The entrance photo fills a tall phone screen (object-fit: cover) and needs the original.
-SKIP = {'images/hero.webp'}
+SKIP = {'images/hero.webp', 'images/hero-winter.webp'}
 
 
 def page_photos():
