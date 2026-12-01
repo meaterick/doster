@@ -866,18 +866,17 @@
     requestAnimationFrame(function () { canvas.classList.add('is-on'); });
   })();
 
-  /* 10. 🎄 겨울 시즌: DOSTER 의 T 위에서 눈사람이 만들어짐 (누르면 움찔움찔) */
+  /* 10. 🎄 겨울 시즌: DOSTER 의 T 위에서 작은 눈사람이 만들어짐. 누르면 파스스 부서졌다가 조금 뒤 다시 만들어짐 */
   (function snowman() {
     if (!root.classList.contains('season-winter') || !heroContent) return;
     var title = heroContent.querySelector('.hero-title');
     if (!title || !title.firstChild || title.firstChild.nodeType !== 3) return;
-    var NS = 'http://www.w3.org/2000/svg';
     var btn = doc.createElement('button');
     btn.type = 'button';
     btn.className = 'snowman';
-    btn.setAttribute('aria-label', 'A snowman on the letter T. Poke it.');
+    btn.setAttribute('aria-label', 'A snowman on the letter T. Tap to knock it over.');
     btn.innerHTML =
-      '<svg viewBox="0 -14 100 156" aria-hidden="true" focusable="false">' +
+      '<svg viewBox="0 16 100 126" aria-hidden="true" focusable="false">' +
         '<defs>' +
           '<radialGradient id="sm-snow" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f3f0ea"/><stop offset="1" stop-color="#c9ccd6"/></radialGradient>' +
         '</defs>' +
@@ -894,8 +893,6 @@
             '<g fill="#1c1714"><circle cx="44" cy="41" r="1"/><circle cx="47.5" cy="42.8" r="1"/><circle cx="52.5" cy="42.8" r="1"/><circle cx="56" cy="41" r="1"/></g></g>' +
           '<g class="sm-part sm-scarf"><path d="M36 47 C44 52 56 52 64 47 L65 52 C56 57 44 57 35 52 Z" fill="#b3262d"/>' +
             '<path d="M57 52 L62 70 L55 70 L52 54 Z" fill="#9c1f26"/></g>' +
-          '<g class="sm-part sm-hat"><rect x="33" y="17" width="34" height="4.5" rx="2" fill="#16110e"/>' +
-            '<rect x="38.5" y="-4" width="23" height="22" rx="1.5" fill="#16110e"/><rect x="38.5" y="11" width="23" height="4" fill="#b3262d"/></g>' +
         '</g>' +
       '</svg>';
     heroContent.appendChild(btn);
@@ -930,19 +927,69 @@
       var r = doc.createRange(); r.setStart(title.firstChild, 3); r.setEnd(title.firstChild, 4);
       var tr = r.getBoundingClientRect(), ttl = title.getBoundingClientRect();
       var cx = title.offsetLeft + (tr.left - ttl.left) + tr.width / 2 + size * .03;
-      var h = size * .74, w = h * 100 / 156;
-      return { w: w, h: h, left: cx - w / 2, top: title.offsetTop + capTop - h * (152 / 156) };   // 그림자 줄(y=138)이 글자 윗면에 닿도록
+      var h = size * .42, w = h * 100 / 126;          // 글자 높이의 반쯤: 눈에 거슬리지 않을 만큼
+      return { w: w, h: h, left: cx - w / 2, top: title.offsetTop + capTop - h * (122 / 126) };   // 그림자 줄(y=138)이 글자 윗면에 닿도록
     }
     place();
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(place);
     window.addEventListener('resize', place, { passive: true });
 
-    if (reduceMotion) btn.classList.add('is-built');
-    else setTimeout(function () { btn.classList.add('is-building'); }, 2300);   // DOSTER 글자가 다 올라온 뒤 만들기 시작
+    function build() {
+      btn.classList.remove('is-building', 'is-built'); void btn.offsetWidth;
+      btn.classList.add(reduceMotion ? 'is-built' : 'is-building');
+    }
+    if (reduceMotion) build();
+    else setTimeout(build, 2300);                  // DOSTER 글자가 다 올라온 뒤 만들기 시작
+
+    // 누르면: 눈사람 모양 그대로 눈가루로 흩어져 떨어짐 → 5초쯤 뒤 다시 만들어짐
+    var PARTS = [                                  // [x, y, 반지름, 색] (SVG 좌표). 눈덩이 셋 + 목도리·당근 코·단추 조금
+      [50, 110, 30, '#f6f3ee'], [50, 67, 21, '#f6f3ee'], [50, 34, 15, '#f6f3ee'],
+      [50, 51, 9, '#b3262d', .04], [57, 37, 3, '#e8742c', .012], [50, 68, 7, '#1c1714', .01]
+    ];
+    var down = false;
+    function crumble() {
+      var w = btn.offsetWidth, h = btn.offsetHeight, k = h / 126;
+      var cv = doc.createElement('canvas'), W = w * 3, H = h * 1.9, ox = w, oy = h * .3;   // 눈사람보다 넓게: 옆과 아래로 흩어짐
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.className = 'sm-dust'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = -ox + 'px'; cv.style.top = -oy + 'px';
+      btn.appendChild(cv);
+      var g = cv.getContext('2d'); if (!g) { cv.remove(); return; }
+      var floor = oy + (138 - 16) * k, bits = [], count = Math.round(clamp(w * 4, 90, 420));
+      PARTS.forEach(function (pt, pi) {
+        var n = pi < 3 ? Math.round(count * pt[2] * pt[2] / 1666) : Math.max(2, Math.round(count * pt[4]));
+        for (var i = 0; i < n; i++) {
+          var a = Math.random() * 6.2832, d = Math.sqrt(Math.random()) * pt[2];
+          var x = ox + (pt[0] + Math.cos(a) * d) * k, y = oy + (pt[1] - 16 + Math.sin(a) * d) * k;
+          var cx = ox + 50 * k, cy = oy + (pt[1] - 16) * k;
+          bits.push({ x: x, y: y, vx: (x - cx) * (1.2 + Math.random() * 2.2) + (Math.random() - .5) * 30 * k,
+                      vy: (y - cy) * (.6 + Math.random()) - (20 + Math.random() * 60) * k,
+                      r: (.5 + Math.random() * 1.3) * Math.max(1, k * 1.6), c: pt[3], life: .9 + Math.random() * .8, t: 0 });
+        }
+      });
+      var last = 0;
+      (function tick(now) {
+        var dt = last ? Math.min((now - last) / 1000, .05) : 0; last = now;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+        var alive = 0;
+        bits.forEach(function (b) {
+          b.t += dt; if (b.t >= b.life) return; alive++;
+          b.vy += 420 * k * dt; b.vx *= 1 - 1.6 * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt;
+          if (b.y > floor && Math.abs(b.x - (ox + 50 * k)) < 40 * k && b.vy > 0) { b.y = floor; b.vy *= -.25; b.vx *= .6; }   // T 윗면에 살짝 튀며 쌓임
+          g.globalAlpha = Math.min(1, (b.life - b.t) * 2.2);
+          g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 6.2832); g.fill();
+        });
+        if (alive) requestAnimationFrame(tick); else cv.remove();
+      })(performance.now());
+    }
     btn.addEventListener('click', function () {
-      btn.classList.remove('is-poke'); void btn.offsetWidth; btn.classList.add('is-poke');
+      if (down || !(btn.classList.contains('is-building') || btn.classList.contains('is-built'))) return;
+      down = true;
+      if (!reduceMotion) crumble();
+      btn.classList.remove('is-building', 'is-built');   // 눈사람 모양은 바로 사라지고 눈가루만 남음
+      setTimeout(function () { down = false; build(); }, 4500 + Math.random() * 1500);
     });
-    btn.addEventListener('animationend', function (e) { if (e.animationName === 'sm-poke') btn.classList.remove('is-poke'); });
   })();
 
   /* 11. 🎄 겨울 시즌: 가끔 루돌프가 끄는 썰매를 탄 산타가 첫 화면 하늘을 지나감 ('움직임 줄이기' 설정이면 안 나옴) */

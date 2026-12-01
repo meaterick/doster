@@ -496,12 +496,14 @@ html.season-winter .hero::before {
   mix-blend-mode: screen;
 }
 
-/* 🎄 눈사람: DOSTER 의 T 위 (script.js 10번이 위치·크기를 맞춤). 누르면 움찔움찔 */
+/* 🎄 눈사람: DOSTER 의 T 위 (script.js 10번이 위치·크기를 맞춤). 누르면 눈가루로 부서졌다가 다시 만들어짐 */
 .snowman {
   position: absolute; z-index: 3; padding: 0; border: 0; background: none; cursor: pointer;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 .snowman svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.snowman::after { content: ""; position: absolute; inset: -12px; }   /* 작아도 손가락으로 누르기 쉽게 */
+.snowman .sm-dust { position: absolute; pointer-events: none; }
 .snowman:focus-visible { outline: 1px solid rgba(255,255,255,.7); outline-offset: 4px; border-radius: 4px; }
 .snowman .sm-part, .snowman .sm-body { transform-box: fill-box; transform-origin: 50% 100%; }
 .snowman .sm-eyes { transform-box: fill-box; transform-origin: 50% 50%; }
@@ -513,22 +515,13 @@ html.season-winter .hero::before {
 .snowman.is-building .sm-head  { animation: sm-drop .7s cubic-bezier(.3, 1.5, .5, 1) 1.45s both; }
 .snowman.is-building .sm-arms  { animation: sm-pop .45s cubic-bezier(.3, 1.6, .5, 1) 2.05s both; }
 .snowman.is-building .sm-scarf { animation: sm-pop .45s cubic-bezier(.3, 1.6, .5, 1) 2.3s both; }
-.snowman.is-building .sm-hat   { animation: sm-hat .8s cubic-bezier(.3, 1.4, .5, 1) 2.6s both; }
 .snowman.is-building .sm-body, .snowman.is-built .sm-body { animation: sm-sway 5s ease-in-out 3.6s infinite; }
 .snowman.is-building .sm-eyes, .snowman.is-built .sm-eyes { animation: sm-blink 4.6s 4s infinite; }
-.snowman.is-poke svg { animation: sm-poke .7s cubic-bezier(.3, .7, .4, 1); transform-origin: 50% 96%; }
-.snowman.is-poke .sm-hat { animation: sm-hat-hop .6s cubic-bezier(.3, .8, .4, 1); }
 @keyframes sm-roll { from { opacity: 0; transform: translateX(-140%) rotate(-300deg) scale(.35); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes sm-drop { from { opacity: 0; transform: translateY(-260%); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes sm-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
-@keyframes sm-hat { from { opacity: 0; transform: translateY(-300%) rotate(-25deg); } 40% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes sm-sway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
 @keyframes sm-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
-@keyframes sm-poke {
-  0% { transform: none; } 12% { transform: scale(1.12, .86) rotate(-4deg); } 26% { transform: scale(.92, 1.1) rotate(5deg); }
-  40% { transform: scale(1.07, .93) rotate(-3deg); } 56% { transform: scale(.97, 1.04) rotate(2deg); } 72% { transform: scale(1.02, .98); } 100% { transform: none; }
-}
-@keyframes sm-hat-hop { 0%, 100% { transform: none; } 30% { transform: translateY(-55%) rotate(-14deg); } 60% { transform: translateY(-10%) rotate(6deg); } }
 
 /* 🎄 산타 썰매: 가끔 첫 화면 하늘을 왼쪽에서 오른쪽으로 (script.js 11번) */
 .santa { position: absolute; z-index: 1; left: 0; top: var(--y, 26%); width: clamp(170px, 22vw, 340px); color: rgba(22, 15, 12, .88); pointer-events: none; visibility: hidden; }
