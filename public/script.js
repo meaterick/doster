@@ -1342,7 +1342,7 @@
     if (!root.classList.contains('season-winter')) return;
     var SRC = 'audio/ditto-christmas.mp3', NAME = 'Ditto, Christmas orchestral arrangement by DOSTER';
     var VOL = .2, IN = 6, OUT = 1.4;               // 볼륨(0~1), 들어오는/나가는 시간(초)
-    var b = doc.querySelector('#site-header .tune');   // 버튼은 index.html 상단 메뉴에 있음 (메뉴와 같이 처음부터 보이게)
+    var b = doc.querySelector('#site-header .tune');   // 버튼은 index.html·apps.html 상단 메뉴에 있음 (메뉴와 같이 처음부터 보이게)
     if (!b) return;
     var a = null, ac = null, gain = null, on = false, credited = false, stopT = 0, fadeT = 0;
     function set(v) {
@@ -1398,6 +1398,35 @@
       if (!a || !on) return;
       if (doc.hidden) stop(.4); else play();
     });
+
+    // 다른 페이지(Apps ↔ 메인)로 넘어가도 음악이 이어지도록: 켜 둔 상태와 재생 위치를 기억했다가 다음 페이지에서 이어 틂.
+    // 브라우저가 자동 재생을 막으면 꺼진 채로 두었다가, 화면을 처음 누르는 순간 이어서 나옴
+    var KEY = 'doster-sound';
+    window.addEventListener('pagehide', function () {
+      try { sessionStorage.setItem(KEY, JSON.stringify({ on: on, t: a ? a.currentTime : 0 })); } catch (e) {}
+    });
+    var saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (saved && saved.on) {
+      credited = true;                              // 곡 이름은 처음 켤 때만
+      setup();
+      try { a.currentTime = saved.t || 0; } catch (e) {}
+      set(true);
+      var p0 = a.play();
+      var blocked = function () {
+        set(false); a.pause();
+        function resume(e) {
+          doc.removeEventListener('pointerdown', resume, true); doc.removeEventListener('keydown', resume, true);
+          if (!on && !(e.target.closest && e.target.closest('.tune'))) { set(true); play(); }
+        }
+        doc.addEventListener('pointerdown', resume, true); doc.addEventListener('keydown', resume, true);
+      };
+      if (p0 && p0.then) p0.then(function () {
+        if (ac && ac.state === 'suspended') ac.resume().catch(function () {});
+        setTimeout(function () { if (ac && ac.state !== 'running') blocked(); else ramp(VOL, 2.5); }, 300);
+      }, blocked);
+      else ramp(VOL, 2.5);
+    }
   })();
 
   /* 13. 🎄 겨울 시즌: 맨 아래(Contact 끝)에 천천히 도는 아스키 크리스마스 트리 + 그걸 그리는 코드
