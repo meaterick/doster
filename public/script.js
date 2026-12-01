@@ -360,11 +360,12 @@
       return Array.prototype.map.call(cap.children, function (c) { return c.textContent.trim(); }).filter(Boolean);
     }
     function renderCaption(img) {                  // 제목은 한 줄, 정보는 항목이 중간에 끊기지 않게
-      var parts = captionParts(img);
+      var parts = captionParts(img), fig = img.closest('figure');
       vCap.textContent = '';
       if (!parts.length) return;
-      var t = doc.createElement('span'); t.className = 'vc-title'; t.textContent = parts[0]; vCap.appendChild(t);
-      var rest = parts.slice(1);
+      var hasTitle = !!(fig && fig.querySelector('figcaption .label-title'));   // 제목 없는 사진(Room 00 의 2026 사진)은 카메라부터 바로
+      if (hasTitle) { var t = doc.createElement('span'); t.className = 'vc-title'; t.textContent = parts[0]; vCap.appendChild(t); }
+      var rest = hasTitle ? parts.slice(1) : parts;
       rest.forEach(function (txt, k) {             // 구분점(·)은 앞 항목에 붙여서 줄 맨 앞에 오지 않게
         var it = doc.createElement('span'); it.className = 'vc-item'; it.textContent = txt;
         if (k < rest.length - 1) { var sep = doc.createElement('span'); sep.className = 'vc-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = '·'; it.appendChild(sep); }
