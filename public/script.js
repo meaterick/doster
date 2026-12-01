@@ -869,6 +869,41 @@
     requestAnimationFrame(function () { canvas.classList.add('is-on'); });
   })();
 
+  /* 9-1. 🎄 겨울 시즌 효과음 (도현이 만든 소리): 눈사람 부서질 때(snow 4개), 선물이 바닥에 떨어질 때(cloth 4개) 각각 랜덤.
+         누른 순간(사용자 동작)에만 남. 파일(다 합쳐 70KB)은 첫 화면이 다 뜬 뒤 미리 받아 둬서 첫 클릭부터 소리가 남 */
+  var sfx = (function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !root.classList.contains('season-winter')) return { load: function () {}, wake: function () {}, play: function () {} };
+    var FILES = { snow: ['snow1', 'snow2', 'snow3', 'snow4'], fall: ['cloth1', 'cloth2', 'cloth3', 'cloth4'] };
+    var VOL = { snow: .75, fall: .6 };             // 원본 크기가 달라서 비슷하게 맞춤
+    var ac = null, bufs = {}, last = {};
+    function load() {                              // 오디오 준비 + 소리 파일 받아서 풀어 두기 (소리는 아직 안 남)
+      if (!ac) {
+        try { ac = new AC(); } catch (e) { return; }
+        Object.keys(FILES).forEach(function (k) {
+          FILES[k].forEach(function (name) {
+            fetch('audio/sfx/' + name + '.mp3').then(function (r) { return r.arrayBuffer(); })
+              .then(function (d) { return new Promise(function (ok, no) { ac.decodeAudioData(d, ok, no); }); })
+              .then(function (b) { bufs[name] = b; }).catch(function () {});
+          });
+        });
+      }
+    }
+    function wake() { load(); if (ac && ac.state === 'suspended') ac.resume(); }   // 누를 때 깨움 (아이폰 필수)
+    function play(kind, gainMul) {
+      if (!ac) return;
+      var list = FILES[kind], i = 0;
+      do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === last[kind]);   // 같은 소리 연속은 피함
+      last[kind] = i;
+      var b = bufs[list[i]]; if (!b) return;
+      var src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = b; src.playbackRate.value = .94 + Math.random() * .14;   // 매번 살짝 다르게
+      g.gain.value = VOL[kind] * (gainMul == null ? 1 : gainMul);
+      src.connect(g); g.connect(ac.destination); src.start();
+    }
+    return { load: load, wake: wake, play: play };
+  })();
+
   /* 10. 🎄 겨울 시즌: DOSTER 의 T 위에서 작은 눈사람이 만들어짐. 누르면 파스스 부서졌다가 조금 뒤 다시 만들어짐 */
   (function snowman() {
     if (!root.classList.contains('season-winter') || !heroContent) return;
@@ -1055,6 +1090,7 @@
     if (reduceMotion) { build(); grow = 1; capDraw(); }
     else {
       setTimeout(build, 2300);                     // DOSTER 글자가 다 올라온 뒤 만들기 시작
+      setTimeout(sfx.load, 3500);                  // 효과음 미리 받아 두기
       setTimeout(function () { requestAnimationFrame(growTick); }, 2000);
     }
 
@@ -1107,9 +1143,12 @@
       clearTimeout(sayTimer);
       sayTimer = setTimeout(function () { btn.classList.remove('is-saying'); }, 2600);
     }
+    btn.addEventListener('pointerdown', sfx.wake);   // 첫 클릭에도 소리가 나도록 미리 깨움
     btn.addEventListener('click', function () {
+      sfx.wake();
       if (down || !(btn.classList.contains('is-building') || btn.classList.contains('is-built'))) return;
       down = true; breaks++;
+      sfx.play('snow');
       if (!reduceMotion) crumble();
       clearTimeout(sayTimer);
       btn.classList.remove('is-building', 'is-built', 'is-saying');   // 눈사람 모양은 바로 사라지고 눈가루만 남음
@@ -1187,6 +1226,7 @@
     function heroXY(e) { var r = hero.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     el.addEventListener('pointerdown', function (e) {
       if (!st || held) return;
+      sfx.wake();
       e.preventDefault();
       try { el.setPointerCapture(e.pointerId); } catch (err) {}
       var p = heroXY(e);
@@ -1260,6 +1300,7 @@
         if (o.x > hw - o.size - 4) { o.x = hw - o.size - 4; o.vx = -Math.abs(o.vx) * .4; }
         if (o.y >= o.floor) {
           o.y = o.floor;
+          if (o.vy > 160) sfx.play('fall', o.bounced ? .45 : 1);   // 툭 (튕길 때는 작게)
           if (o.bounced < 2 && o.vy > 160) { o.vy *= -.32; o.vx *= .55; o.vr *= .4; o.bounced++; }
           else { o.vy = 0; o.vx = 0; o.vr = 0; o.rot = ((o.rot % 360) + 540) % 360 - 180; o.settle = true; }
         }
