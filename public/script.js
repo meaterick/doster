@@ -1278,43 +1278,73 @@
   })();
 
   /* 12. 🎄 겨울 시즌: 테마 음악 (도현이 오케스트라로 편곡한 Ditto 크리스마스 버전)
-         자동 재생 없음. 오른쪽 아래 버튼을 눌러야 받기 시작하고 나옴. 다시 누르면 천천히 줄어들며 멈춤 */
+         배경에 잔잔하게 깔리도록: 작은 볼륨 + 고음을 살짝 눌러 부드럽게 + 6초에 걸쳐 천천히 들어옴.
+         자동 재생 없음. 상단 메뉴의 'Sound' 를 눌러야 받기 시작. 다른 탭으로 가면 조용히 멈췄다가 돌아오면 다시 */
   (function music() {
     if (!root.classList.contains('season-winter')) return;
-    var SRC = 'audio/ditto-christmas.mp3', NAME = 'Ditto — Christmas orchestral arrangement by DOSTER';
+    var SRC = 'audio/ditto-christmas.mp3', NAME = 'Ditto, Christmas orchestral arrangement by DOSTER';
+    var VOL = .2, IN = 6, OUT = 1.4;               // 볼륨(0~1), 들어오는/나가는 시간(초)
     var b = doc.createElement('button');
     b.type = 'button'; b.className = 'tune';
-    b.innerHTML = '<span class="tune-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
-      '<span class="tune-t" aria-hidden="true"><span class="tune-off">Play music</span><span class="tune-on">Ditto — arr. DOSTER</span></span>';
-    doc.body.appendChild(b);
-    var a = null, on = false, fadeT = 0;
+    b.innerHTML = '<span class="tune-t" aria-hidden="true"><span class="tune-label">Sound</span><span class="tune-credit">Now playing — Ditto, arr. DOSTER</span></span>' +
+      '<svg viewBox="0 0 24 12" aria-hidden="true" focusable="false"><g class="tune-w">' +
+        '<path d="M0 6 Q3 1.5 6 6 T12 6 T18 6 T24 6 T30 6 T36 6 T42 6 T48 6"/></g></svg>';
+    var header = doc.getElementById('site-header'), mt = header && header.querySelector('.menu-toggle');
+    if (!header) return;
+    header.insertBefore(b, mt || null); header.classList.add('has-tune');   // 상단 메뉴 오른쪽 끝 (휴대폰은 Menu 왼쪽)
+    var a = null, ac = null, gain = null, on = false, credited = false, stopT = 0, fadeT = 0;
     function set(v) {
       on = v; b.classList.toggle('is-on', v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
-      b.setAttribute('aria-label', (v ? 'Pause music: ' : 'Play music: ') + NAME);
+      b.setAttribute('aria-label', 'Sound: ' + NAME);
     }
-    function fade(to, ms, done) {                  // 볼륨을 천천히 (아이폰은 볼륨 조절이 안 돼서 바로 켜지고 꺼짐)
-      clearInterval(fadeT);
-      var from = a.volume, t0 = performance.now();
-      fadeT = setInterval(function () {
-        var u = Math.min(1, (performance.now() - t0) / ms);
-        try { a.volume = from + (to - from) * u; } catch (e) {}
-        if (u >= 1) { clearInterval(fadeT); if (done) done(); }
-      }, 40);
+    function setup() {
+      a = new Audio(SRC); a.loop = true; a.preload = 'auto';
+      a.addEventListener('error', function () { set(false); });
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) { a.volume = 0; return; }
+      try {                                         // 아이폰은 audio.volume 이 안 먹어서 Web Audio 로 볼륨을 조절
+        ac = new AC();
+        var src = ac.createMediaElementSource(a), soft = ac.createBiquadFilter();
+        soft.type = 'highshelf'; soft.frequency.value = 4000; soft.gain.value = -6;   // 고음을 살짝 눌러 멀리서 들리듯
+        gain = ac.createGain(); gain.gain.value = 0;
+        src.connect(soft); soft.connect(gain); gain.connect(ac.destination);
+      } catch (e) { ac = gain = null; a.volume = 0; }
     }
+    function ramp(to, sec) {
+      clearTimeout(stopT); clearInterval(fadeT);
+      if (gain) {
+        var now = ac.currentTime, g = gain.gain;
+        g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(to, now + sec);
+      } else {
+        var from = a.volume, t0 = performance.now();
+        fadeT = setInterval(function () {
+          var u = Math.min(1, (performance.now() - t0) / (sec * 1000));
+          try { a.volume = from + (to - from) * u; } catch (e) {}
+          if (u >= 1) clearInterval(fadeT);
+        }, 50);
+      }
+    }
+    function play() {
+      if (ac && ac.state === 'suspended') ac.resume();
+      var p = a.play(); if (p && p.catch) p.catch(function () { set(false); });
+      ramp(VOL, IN);
+    }
+    function stop(sec) { ramp(0, sec); stopT = setTimeout(function () { a.pause(); }, sec * 1000 + 50); }
     set(false);
     b.addEventListener('click', function () {
-      if (!a) {
-        a = new Audio(SRC); a.loop = true; a.volume = 0;
-        a.addEventListener('error', function () { clearInterval(fadeT); set(false); });
-      }
-      if (!on) {
-        set(true);
-        var p = a.play(); if (p && p.catch) p.catch(function () { set(false); });
-        fade(.6, 1800);
-      } else {
-        set(false);
-        fade(0, 700, function () { a.pause(); });
-      }
+      if (!a) setup();
+      set(!on);
+      if (on) {
+        play();
+        if (!credited) {                            // 처음 켤 때만 곡 이름을 잠깐 보여줌 (영화 크레딧처럼)
+          credited = true; b.classList.add('is-credit');
+          setTimeout(function () { b.classList.remove('is-credit'); }, 4800);
+        }
+      } else stop(OUT);
+    });
+    doc.addEventListener('visibilitychange', function () {
+      if (!a || !on) return;
+      if (doc.hidden) stop(.4); else play();
     });
     setTimeout(function () { b.classList.add('is-ready'); }, reduceMotion ? 0 : 2600);
   })();
@@ -1349,18 +1379,32 @@
       '  ' + f('requestAnimationFrame') + '(render);',
       '}'
     ];
-    var box = doc.createElement('div');
-    box.className = 'xmas wrap';
+    var box = doc.createElement('div'), host = contact.querySelector('.contact-title');
+    host = host && host.parentNode;                // LET'S MAKE SOMETHING. 옆 (휴대폰은 아래)
+    box.className = 'xmas';
     box.innerHTML =
       '<figure class="xmas-win">' +
         '<canvas class="xmas-cv" role="img" aria-label="An ASCII Christmas tree made of characters, slowly turning, with twinkling lights and a star. Merry Christmas."></canvas>' +
         '<figcaption class="xmas-bar"><span class="xmas-file">christmas_tree.js</span><span class="xmas-stat"></span>' +
           '<span class="xmas-run"><i aria-hidden="true"></i><span class="xmas-state">running</span> <span class="xmas-fps"></span></span></figcaption>' +
-        '<pre class="xmas-code" aria-hidden="true"><code>' + CODE.map(function (l) { return '<span class="ln">' + l + '</span>'; }).join('') + '</code></pre>' +
+        '<button class="xmas-toggle" type="button" aria-expanded="false" aria-controls="xmas-code"><span class="xmas-toggle-t">View code</span><span class="xmas-toggle-i" aria-hidden="true"></span></button>' +
+        '<div class="xmas-fold" id="xmas-code"><div><pre class="xmas-code"><code>' + CODE.map(function (l) { return '<span class="ln">' + l + '</span>'; }).join('') + '</code></pre></div></div>' +
       '</figure>';
-    contact.insertBefore(box, footer);
+    if (host && host !== contact) {                // 제목 + 링크를 한 묶음(왼쪽)으로, 트리는 오른쪽
+      var main = doc.createElement('div'); main.className = 'contact-main';
+      while (host.firstChild) main.appendChild(host.firstChild);
+      host.appendChild(main); host.appendChild(box); host.classList.add('has-xmas');
+    }
+    else contact.insertBefore(box, footer);
     var cv = box.querySelector('.xmas-cv'), g = cv.getContext('2d');
-    if (!g) { box.remove(); return; }
+    if (!g) { box.remove(); if (host) host.classList.remove('has-xmas'); return; }
+    var toggle = box.querySelector('.xmas-toggle'), codeOpen = false;
+    toggle.addEventListener('click', function () {   // 코드는 접어 두고, 누르면 펼침
+      codeOpen = !codeOpen;
+      box.classList.toggle('is-code', codeOpen);
+      toggle.setAttribute('aria-expanded', codeOpen ? 'true' : 'false');
+      toggle.firstChild.textContent = codeOpen ? 'Hide code' : 'View code';
+    });
     var statEl = box.querySelector('.xmas-stat'), fpsEl = box.querySelector('.xmas-fps'), stateEl = box.querySelector('.xmas-state');
     var lines = box.querySelectorAll('.xmas-code .ln');
     var still = reduceMotion;
@@ -1574,7 +1618,7 @@
       t += dt; render(dt);
       fpsN++; if (now - fpsT > 500) { fps = Math.round(fpsN * 1000 / (now - fpsT)); fpsN = 0; fpsT = now; }
       if (now - uiT > 250) { uiT = now; ui(now); }
-      if (now - lineT > 340) {                     // 지금 '실행 중'인 줄 표시
+      if (codeOpen && now - lineT > 340) {                     // 지금 '실행 중'인 줄 표시
         lineT = now; lines[lineI].classList.remove('is-on');
         lineI = lineI >= 14 ? 1 : lineI + 1; if (lineI === 11 && Math.random() < .7) lineI = 4;
         lines[lineI].classList.add('is-on');

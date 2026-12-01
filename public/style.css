@@ -566,32 +566,37 @@ html.season-winter .hero::before {
 @keyframes g-spark { from { opacity: 0; transform: scale(.4) translateY(30%); } 30% { opacity: 1; } to { opacity: 0; transform: scale(1.6) translateY(-40%); } }
 @keyframes g-fade { to { opacity: 0; transform: scale(.7); } }
 
-/* 🎵 테마 음악 버튼 (script.js 12번). 자동 재생 없음 */
+/* 🎵 테마 음악 (script.js 12번): 상단 메뉴 끝에 'Sound' 한 단어 + 가는 물결선. 메뉴 글자와 같은 크기·색.
+   꺼져 있으면 선이 평평하고, 켜면 천천히 물결침. 처음 켤 때만 아래에 곡 이름이 잠깐 떴다 사라짐 */
+.site-header.has-tune { justify-content: flex-start; }
+.site-header.has-tune .nav { margin-left: auto; }
 .tune {
-  position: fixed; right: var(--pad); bottom: 18px; z-index: 50; display: inline-flex; align-items: center; gap: 10px;
-  padding: 9px 14px 9px 12px; border: 1px solid rgba(255, 244, 232, .18); border-radius: 999px; cursor: pointer;
-  background: rgba(18, 13, 11, .55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  color: #f5f1e8; font: 500 .625rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
-  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .9s var(--ease-soft), transform .9s var(--ease), border-color .3s;
+  position: relative; display: inline-flex; align-items: center; gap: 9px; margin-left: clamp(20px, 3vw, 44px); padding: 10px 0;
+  border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  font-size: .8125rem; letter-spacing: .02em; opacity: 0; transition: opacity .8s var(--ease-soft);
 }
-.tune.is-ready { opacity: 1; transform: none; pointer-events: auto; }
-.tune:hover, .tune:focus-visible { border-color: rgba(255, 196, 140, .6); }
-.tune-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
-.tune-eq i { width: 2px; height: 40%; background: #e8a85a; border-radius: 1px; }
-.tune-eq i:nth-child(2) { height: 100%; } .tune-eq i:nth-child(3) { height: 65%; } .tune-eq i:nth-child(4) { height: 30%; }
-.tune.is-on .tune-eq i { animation: tune-eq .9s ease-in-out infinite alternate; }
-.tune.is-on .tune-eq i:nth-child(2) { animation-duration: .6s; } .tune.is-on .tune-eq i:nth-child(3) { animation-duration: 1.1s; } .tune.is-on .tune-eq i:nth-child(4) { animation-duration: .75s; }
-.tune-on, .tune.is-on .tune-off { display: none; }
-.tune.is-on .tune-on { display: inline; }
-@keyframes tune-eq { from { height: 20%; } to { height: 100%; } }
+.tune.is-ready { opacity: .8; }
+.tune.is-ready:hover, .tune.is-ready:focus-visible { opacity: 1; }
+.tune svg { display: block; width: 22px; height: 11px; overflow: hidden; }
+.tune-w { transform-box: view-box; transform-origin: 50% 50%; transform: scaleY(.08); transition: transform 1.4s var(--ease); }
+.tune.is-on .tune-w { transform: none; }
+.tune-w path { fill: none; stroke: currentColor; stroke-width: 1.1; stroke-linecap: round; animation: tune-flow 1.8s linear infinite paused; }
+.tune.is-on .tune-w path { animation-play-state: running; }
+@keyframes tune-flow { to { transform: translateX(-12px); } }
+.tune-credit {
+  position: absolute; right: 0; top: calc(100% + 6px); white-space: nowrap; pointer-events: none;
+  font: 500 .625rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+  opacity: 0; transform: translateY(-4px); transition: opacity .9s var(--ease-soft), transform .9s var(--ease);
+}
+.tune.is-credit .tune-credit { opacity: .75; transform: none; }
 @media (max-width: 899px) {
-  .tune { padding: 12px; bottom: 14px; }
-  .tune-t { display: none; }
+  .site-header.has-tune .tune { margin-left: auto; }
+  .tune-label { display: none; }                   /* 휴대폰은 물결선만 */
+  .tune { padding: 12px 6px; }
 }
-html.season-winter .site-footer { padding-bottom: 84px; }   /* 음악 버튼이 'Back to the entrance' 를 가리지 않게 */
 
 /* 🎄 맨 아래 아스키 크리스마스 트리 (script.js 13번) */
-.xmas { margin-top: var(--space-l); opacity: 0; transform: translateY(28px); transition: opacity 1.6s var(--ease-soft), transform 1.6s var(--ease); }
+.xmas { margin-top: clamp(56px, 10vh, 120px); opacity: 0; transform: translateY(28px); transition: opacity 1.6s var(--ease-soft), transform 1.6s var(--ease); }
 .xmas.is-in { opacity: 1; transform: none; }
 .xmas-win {
   max-width: 560px; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #120d0b;
@@ -605,14 +610,34 @@ html.season-winter .site-footer { padding-bottom: 84px; }   /* 음악 버튼이 
 .xmas-file { color: #ddd5cb; }
 .xmas-run { color: #e8a85a; white-space: nowrap; }
 .xmas-run i { display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; vertical-align: 1px; animation: xmas-pulse 1.6s ease-in-out infinite; }
-.xmas-code { margin: 0; padding: 14px 0 18px; overflow-x: auto; font: 400 clamp(.625rem, 2.55vw, .78rem)/1.75 var(--mono); color: #cfc6bc; }
+.xmas-code { margin: 0; padding: 4px 0 18px; overflow-x: auto; font: 400 clamp(.625rem, 2.55vw, .78rem)/1.75 var(--mono); color: #cfc6bc; }
 .xmas-code .ln { display: block; padding: 0 16px 0 20px; border-left: 2px solid transparent; white-space: pre; transition: background-color .2s; }
 .xmas-code .ln.is-on { background: rgba(255, 190, 110, .075); border-left-color: #e8a85a; }
 .xmas-code .k { color: #d98fa0; } .xmas-code .f { color: #e8b26a; } .xmas-code .n { color: #f09a6a; }
 .xmas-code .v { color: #e9d48a; } .xmas-code .c { color: #6f6660; font-style: italic; }
 @keyframes xmas-pulse { 50% { opacity: .3; } }
+/* 코드: 접어 두고 'View code' 누르면 펼침 */
+.xmas-toggle {
+  display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 12px 14px; border: 0; background: none; cursor: pointer;
+  font: 500 .625rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #8d847c; transition: color .3s;
+}
+.xmas-toggle:hover, .xmas-toggle:focus-visible { color: #ddd5cb; }
+.xmas-toggle-i { position: relative; width: 9px; height: 9px; }
+.xmas-toggle-i::before, .xmas-toggle-i::after { content: ""; position: absolute; left: 0; top: 4px; width: 9px; height: 1px; background: currentColor; transition: transform .5s var(--ease); }
+.xmas-toggle-i::after { transform: rotate(90deg); }
+.xmas.is-code .xmas-toggle-i::after { transform: rotate(0deg); }
+.xmas-fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .7s var(--ease), visibility 0s linear .7s; }
+.xmas-fold > div { min-height: 0; overflow: hidden; }
+.xmas.is-code .xmas-fold { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .7s var(--ease), visibility 0s; }
+/* PC: LET'S MAKE SOMETHING. 왼쪽, 트리 오른쪽 */
+@media (min-width: 900px) {
+  .has-xmas { display: flex; align-items: flex-start; gap: clamp(32px, 5vw, 96px); }
+  .has-xmas .contact-main { flex: 1.35 1 0; min-width: 0; padding-top: 6vw; }   /* 트리 그림 높이의 가운데쯤. 코드를 펼쳐도 제목은 그대로 */
+  .has-xmas .contact-title { font-size: clamp(3rem, 8.2vw, 9.5rem); }
+  .has-xmas .xmas { flex: 1 1 0; min-width: 300px; max-width: 560px; margin-top: 0; }
+}
 @media (prefers-reduced-motion: reduce) {
   .xmas { opacity: 1; transform: none; transition: none; }
   .xmas-run i { animation: none; }
-  .tune.is-on .tune-eq i { animation: none; }
+  .tune-w path { animation: none; }
 }
