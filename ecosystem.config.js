@@ -19,5 +19,20 @@ module.exports = {
         DEPLOYED_AT: process.env.DEPLOYED_AT || "",
       },
     },
+    {
+      // 3D 전시장 방문자 위치 중계 (WebSocket). Caddy 가 /hall-ws 를 여기로 넘김. 의존성 없음, 메모리 수십 MB
+      name: "hall-presence",
+      script: "hall-presence/server.js",
+      cwd: __dirname,
+      instances: 1,
+      exec_mode: "fork",
+      max_memory_restart: "80M",
+      node_args: "--max-old-space-size=48",
+      env: {
+        NODE_ENV: "production",
+        HALL_PORT: 3001,
+        HALL_HOST: "127.0.0.1",
+      },
+    },
   ],
 };
