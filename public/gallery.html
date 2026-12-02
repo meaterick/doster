@@ -1293,7 +1293,7 @@
     let ctx = null, on = false, master, wet, dry, roomTone, roomLP, hum, heater, heaterFan, musicIn, musicVol, song = null, pauseT = 0;
     const speakers = [];                                   // 방마다 천장 스피커 2개
     const SONG = 'audio/ditto-christmas.mp3', MUSIC = 0.1;    // 음악 크기 (작을수록 은은함)
-    const ROOMWET = { lobby: 0.5, people: 0.42, daily: 0.34, film: 0.38, portrait: 0.35, experimental: 0.62 };
+    const ROOMWET = { lobby: 0.5, people: 0.42, daily: 0.34, film: 0.38, portrait: 0.35, experimental: 0.62, winter: 0.58 };   // 크고 높은 Winter 방은 울림이 김
     function noiseBuf(sec, color) {
       const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
       for (let c = 0; c < 2; c++) {
@@ -1345,7 +1345,7 @@
       musicIn.connect(hp); hp.connect(pk); pk.connect(lp);
       const sendDry = ctx.createGain(); sendDry.gain.value = 0.55; sendDry.connect(dry);
       const sendWet = ctx.createGain(); sendWet.gain.value = 1.1; sendWet.connect(verb);
-      rooms.forEach((r) => {
+      (WINTER ? rooms.concat([{ key: 'winter', cx: WINTER.cx, cz: WINTER.cz, h: 6.5 }]) : rooms).forEach((r) => {   // Winter 방도 스피커 2개 (높은 천장 대신 트리 중간 높이)
         const occl = ctx.createGain(); occl.gain.value = 0; lp.connect(occl);            // 벽 너머 다른 방 스피커는 거의 안 들림
         [-1, 1].forEach((side) => {
           const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = 2.5; p.rolloffFactor = 0.9; p.maxDistance = 40;
