@@ -1288,6 +1288,7 @@
   }
 
   const photoMeshes = frames.map((f) => f.photo);          // (Winter 방 사진까지 건 뒤)
+  $('count').textContent = '— / ' + frames.length;        // 시즌에는 Winter 사진까지 (HTML 에 적힌 31 대신)
 
   /* ---------- 사진 텍스처: 가까운 것만 불러오고, 멀어지면 내림 ---------- */
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
