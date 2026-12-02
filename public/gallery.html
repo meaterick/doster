@@ -290,7 +290,7 @@
   const basic = (o) => new THREE.MeshBasicMaterial({ toneMapped: false, ...o });
   /* 질감 텍스처 (직접 만든 이음매 없는 타일): 같은 이미지는 GPU 에 한 번만 올림 */
   const TEXURL = {   /* 실제 스캔 재질 (도현이 고른 Megascans 2K → 웹용 1K) + 직접 만든 천장·종이 질감 */
-    wall: 'images/gallery/tex/wall.webp?v=c10c9b27', wall_n: 'images/gallery/tex/wall_n.webp?v=3d740075', concfloor: 'images/gallery/tex/concfloor.webp?v=cf5f2815', concfloor_r: 'images/gallery/tex/concfloor_r.webp?v=41535ac8', marble: 'images/gallery/tex/marble.webp?v=739ee886', marble_n: 'images/gallery/tex/marble_n.webp?v=d1157f31', marble_r: 'images/gallery/tex/marble_r.webp?v=55ecb485', woodfloor: 'images/gallery/tex/woodfloor.webp?v=42a571b6', woodfloor_n: 'images/gallery/tex/woodfloor_n.webp?v=73388908', woodfloor_r: 'images/gallery/tex/woodfloor_r.webp?v=0839af8e', parquet: 'images/gallery/tex/parquet.webp?v=106e5436', parquet_n: 'images/gallery/tex/parquet_n.webp?v=2f8c4d0c', parquet_r: 'images/gallery/tex/parquet_r.webp?v=964e252f', carpet: 'images/gallery/tex/carpet.webp?v=44b19c2e', carpet_n: 'images/gallery/tex/carpet_n.webp?v=952983be', wool_n: 'images/gallery/tex/wool_n.webp?v=80f1cc16', leather: 'images/gallery/tex/leather.webp?v=d881df95', leather_n: 'images/gallery/tex/leather_n.webp?v=225f93d5', leather_r: 'images/gallery/tex/leather_r.webp?v=d28b7b54', linen: 'images/gallery/tex/linen.webp?v=11a98b52', linen_n: 'images/gallery/tex/linen_n.webp?v=aef9baf1', paintwood: 'images/gallery/tex/paintwood.webp?v=e7cfef8f', plaster: 'images/gallery/tex/plaster.webp?v=1a6347b0', paper: 'images/gallery/tex/paper.webp?v=07ff47dc', print: 'images/gallery/tex/print.webp?v=54b4e74c', snowflake: 'images/gallery/tex/snowflake.webp?v=382448d9', wreath: 'images/gallery/tex/wreath.webp?v=de8f673e'
+    wall: 'images/gallery/tex/wall.webp?v=c10c9b27', wall_n: 'images/gallery/tex/wall_n.webp?v=3d740075', concfloor: 'images/gallery/tex/concfloor.webp?v=cf5f2815', concfloor_r: 'images/gallery/tex/concfloor_r.webp?v=41535ac8', marble: 'images/gallery/tex/marble.webp?v=739ee886', marble_n: 'images/gallery/tex/marble_n.webp?v=d1157f31', marble_r: 'images/gallery/tex/marble_r.webp?v=55ecb485', woodfloor: 'images/gallery/tex/woodfloor.webp?v=42a571b6', woodfloor_n: 'images/gallery/tex/woodfloor_n.webp?v=73388908', woodfloor_r: 'images/gallery/tex/woodfloor_r.webp?v=0839af8e', parquet: 'images/gallery/tex/parquet.webp?v=106e5436', parquet_n: 'images/gallery/tex/parquet_n.webp?v=2f8c4d0c', parquet_r: 'images/gallery/tex/parquet_r.webp?v=964e252f', carpet: 'images/gallery/tex/carpet.webp?v=44b19c2e', carpet_n: 'images/gallery/tex/carpet_n.webp?v=952983be', wool_n: 'images/gallery/tex/wool_n.webp?v=80f1cc16', leather: 'images/gallery/tex/leather.webp?v=d881df95', leather_n: 'images/gallery/tex/leather_n.webp?v=225f93d5', leather_r: 'images/gallery/tex/leather_r.webp?v=d28b7b54', linen: 'images/gallery/tex/linen.webp?v=11a98b52', linen_n: 'images/gallery/tex/linen_n.webp?v=aef9baf1', paintwood: 'images/gallery/tex/paintwood.webp?v=e7cfef8f', plaster: 'images/gallery/tex/plaster.webp?v=1a6347b0', paper: 'images/gallery/tex/paper.webp?v=07ff47dc', print: 'images/gallery/tex/print.webp?v=54b4e74c', spruce: 'images/gallery/tex/spruce.webp?v=bec2795f', snowflake: 'images/gallery/tex/snowflake.webp?v=382448d9', wreath: 'images/gallery/tex/wreath.webp?v=de8f673e'
   };
   const texBase = {}, ANISO = Math.min(touch ? 4 : 8, renderer.capabilities.getMaxAnisotropy());   // 폰은 가볍게
 
@@ -1101,71 +1101,111 @@
     }));
     flat(17, 17, basic({ map: floorGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1 }), cx, 0.004, cz, 0);   // 트리 불빛이 바닥에 번짐
 
-    /* 크리스마스 트리: 층마다 살짝 펼쳐진 원뿔을 겹쳐 매끈한 큰 원뿔 + 전구 + 장식 공 + 별 */
-    // 잎: 짙은 초록 바늘잎 결 + 그 사이사이 촘촘한 작은 전구 불빛(발광 질감) → 멀리서 보면 사진 속 트리처럼 금빛으로 빛남
+    /* 크리스마스 트리: 도현이 준 가문비 모델(christmastree_fbx)의 가지 사진을 실제 크기 가지(카드)로 수천 장 층층이 붙임.
+       층마다 줄기에서 가지가 빙 둘러 뻗고 끝으로 갈수록 살짝 처짐. 가지 사이 깊은 곳은 어두운 원뿔이 채움.
+       전구는 가지 위에, 장식은 가지 끝 아래에 걸어서 공중에 뜨지 않음 */
+    const TREE = { h: 13.6, r: 5.0 };                        // r: 맨 아래 가지 끝까지
+    const tipR = (y) => TREE.r * Math.pow(Math.max(0, 1 - y / TREE.h), 0.93);   // 가지 끝이 닿는 겉모양
+    const coreR = (y) => 0.46 * tipR(y);
+    // 안쪽 원뿔: 짙은 바늘잎 결 (가지 사이로 보이는 그늘)
     const needleTex = canvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#12281a'; g.fillRect(0, 0, w, h);
+      g.fillStyle = '#0c1d12'; g.fillRect(0, 0, w, h);
       for (let i = 0; i < 2600; i++) { const x = Math.random() * w, y = Math.random() * h, l = 8 + Math.random() * 18, a = Math.PI / 2 + (Math.random() - 0.5) * 1.2;
-        g.strokeStyle = `rgba(${40 + Math.random() * 40},${80 + Math.random() * 50},${50 + Math.random() * 30},.55)`; g.lineWidth = 1.5;
+        g.strokeStyle = `rgba(${30 + Math.random() * 30},${60 + Math.random() * 40},${36 + Math.random() * 24},.5)`; g.lineWidth = 1.5;
         g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
     }, { repeat: true });
-    const glowDots = canvasTex(512, 512, (g, w, h) => {
-      g.fillStyle = '#000'; g.fillRect(0, 0, w, h);
-      for (let i = 0; i < 1700; i++) { const x = Math.random() * w, y = Math.random() * h, r = 2 + Math.random() * 4.5, c = Math.random() < 0.05 ? '170,200,255' : Math.random() < 0.3 ? '255,236,200' : '255,206,130';
-        for (const [ox, oy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {   // 이음매 없이 반복
-          const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); gr.addColorStop(0, `rgba(${c},1)`); gr.addColorStop(0.35, `rgba(${c},.55)`); gr.addColorStop(1, `rgba(${c},0)`);
-          g.fillStyle = gr; g.fillRect(x + ox - r, y + oy - r, r * 2, r * 2); } }
-    }, { repeat: true });
-    const needle = new THREE.MeshLambertMaterial({ color: 0xffffff, map: needleTex, emissive: 0xffe2b0, emissiveMap: glowDots, emissiveIntensity: 1.5, side: THREE.DoubleSide });
-    function tree(x, z, Ht, R, nB, nO, bSize, star) {
-      const y0 = 0.1, span = Ht - y0, tiers = Math.max(5, Math.round(Ht * 1.1)), geos = [];   // 아래 가지가 바닥 가까이까지 내려와 줄기가 안 보임
+    needleTex.anisotropy = 1;
+    {
+      const geos = [], y0 = 0.3, span = TREE.h - 1.0 - y0, tiers = 12;
       for (let k = 0; k < tiers; k++) {
-        const f0 = k / tiers, f1 = Math.min(1, f0 + 1.7 / tiers), h = span * (f1 - f0);
-        const rb = R * (1 - f0) * 1.045, rt = f1 >= 1 ? 0 : R * (1 - f1) * 0.93;
-        const g = new THREE.CylinderGeometry(rt, rb, h, 64, 2, true), p = g.attributes.position;
-        const uv = g.attributes.uv, rep = Math.max(1, Math.round((rb * 2 * Math.PI) / 2.2));          // 질감 한 장 ≈ 2.2m (둘레에 맞게 반복)
+        const f0 = k / tiers, f1 = Math.min(1, f0 + 1.6 / tiers), h = span * (f1 - f0), ya = y0 + span * f0, yb = y0 + span * f1;
+        const g = new THREE.CylinderGeometry(f1 >= 1 ? 0 : coreR(yb) * 0.9, coreR(ya) * 1.04, h, 40, 1, true), uv = g.attributes.uv, rep = Math.max(1, Math.round((coreR(ya) * 2 * Math.PI) / 2.2));
         for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rep, uv.getY(i) * (h / 2.2));
-        for (let i = 0; i < p.count; i++) {
-          const vx = p.getX(i), vz = p.getZ(i), rr = Math.hypot(vx, vz); if (rr < 1e-4) continue;
-          const a = Math.atan2(vz, vx), t = (p.getY(i) + h / 2) / h;
-          const n = 1 + (1 - t) * (0.035 * Math.sin(a * 16 + k * 1.9) + 0.025 * Math.sin(a * 37 + k * 0.7));   // 가지 끝이 살짝 들쭉날쭉
-          p.setX(i, vx * n); p.setZ(i, vz * n);
-        }
-        g.translate(0, y0 + span * f0 + h / 2, 0);
-        geos.push(g);
+        g.translate(cx, ya + h / 2, cz); geos.push(g);
       }
-      const fol = new THREE.Mesh(mergeGeometries(geos), needle); fol.geometry.computeVertexNormals();
-      fol.position.set(x, 0, z); add(fol);
-      for (let i = 0; i < nB; i++) {
-        const f = 1 - Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2, deep = Math.random() < 0.18 ? 0.86 : 1;
-        const r = R * (1 - f) * (1.0 + Math.random() * 0.08) * deep + 0.03;
-        bulb(x + Math.cos(a) * r, y0 + span * f, z + Math.sin(a) * r, bSize);
-      }
-      for (let i = 0; i < nO; i++) {
-        const f = Math.min(0.93, Math.max(0.03, 1 - Math.sqrt(Math.random()))), a = Math.random() * Math.PI * 2, s = (0.09 + Math.random() * 0.07) * (R / 4);
-        const r = R * (1 - f) * (1.04 + Math.random() * 0.18) + s * 0.4;   // 원뿔 겉면보다 조금 밖: 모델 전나무 가지 사이에 걸림
-        orn(x + Math.cos(a) * r, y0 + span * f - s * 0.6, z + Math.sin(a) * r, s);
-      }
-      if (star) {                                            // 꼭대기 별: 큰 빛살 4개 + 작은 빛살 4개, 십자로 두 장 (어느 쪽에서 봐도 별)
-        const S = star, sh = new THREE.Shape();
-        for (let i = 0; i < 16; i++) { const a = Math.PI / 2 + (i * Math.PI) / 8, rr = i % 2 ? S * 0.15 : i % 4 === 0 ? S : S * 0.5; const px = Math.cos(a) * rr, py = Math.sin(a) * rr; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
-        const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 }); sg.center();
-        const sm = basic({ color: 0xfffbf2 });
-        [0, Math.PI / 2].forEach((ry) => { const m = new THREE.Mesh(sg, sm); m.position.set(x, Ht + S * 0.75, z); m.rotation.y = ry; add(m); });
-        const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff0d0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.95 }));
-        glow.position.set(x, Ht + S * 0.75, z); glow.scale.setScalar(S * 5.5); add(glow);
-        for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, rr = S * (0.15 + Math.random() * 0.6); bulb(x + Math.cos(a) * rr * 0.4, Ht + S * 0.75 + Math.sin(a) * rr, z + Math.sin(a) * rr * 0.4, 0.06, i % 3 ? WARMW : ICE); }
-      }
-      obstacles.push({ x, z, r: R + 0.45 });
-      const n = 20; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; seg(x + Math.cos(a) * (R + 0.1), z + Math.sin(a) * (R + 0.1), x + Math.cos(b) * (R + 0.1), z + Math.sin(b) * (R + 0.1)); }
+      add(new THREE.Mesh(mergeGeometries(geos), new THREE.MeshLambertMaterial({ color: 0xc8d2c4, map: needleTex, emissive: 0x100b04, side: THREE.DoubleSide })));
     }
+    // 가지 카드: 사진 속 가지(줄기가 아래 가운데, 끝이 위)를 줄기 방향 d 로 눕힘. 가운데 줄기는 볼록, 양옆은 처지고(V), 끝은 아래로 휨
+    const spruceTex = tex('spruce', 1, 1, true); spruceTex.wrapS = spruceTex.wrapT = THREE.ClampToEdgeWrapping; spruceTex.anisotropy = 1;   // 잎은 비스듬히 봐도 흐림 차이가 안 보이고, 여러 겹이라 이 계산이 비쌈
+    const FP = [], FU = [], FC = [], FI = [[], [], [], [], [], [], [], []], TIPS = [];   // FI: 바깥 가지(끝)부터 그리게 층별로 모음 → 가려진 안쪽 잎은 깊이 검사에서 일찍 걸러짐
+    const SU0 = 0.48, ASP = 768 / 991, V0 = 0.025, FOLD = 0.32, CURL = 0.1;
+    function card(ox, oy, oz, d, len, roll, shade, nrm, bulbP, layer = 0) {
+      let sx = d[2], sz = -d[0]; const sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl;     // 옆 (수평)
+      let ux = d[1] * sz, uy = d[2] * sx - d[0] * sz, uz = -d[1] * sx;                     // 위 = d × 옆
+      const cr = Math.cos(roll), sr = Math.sin(roll);
+      const s = [sx * cr + ux * sr, sz * 0 + uy * sr, sz * cr + uz * sr], u = [ux * cr - sx * sr, uy * cr, uz * cr - sz * sr];
+      const ny = nrm[1], k = shade * 1.05, wid = len * ASP, b = FP.length / 3;
+      const tint = [k * 0.76 * (0.418 + 0.282 * ny) * (0.94 + Math.random() * 0.1), k * 0.82 * (0.4 + 0.264 * ny) * (0.95 + Math.random() * 0.08), k * 0.71 * (0.363 + 0.227 * ny) * (0.92 + Math.random() * 0.1)];   // 조명(천장 쪽 하늘빛 + 바닥 반사 + 은은한 전체 빛)을 미리 계산해 색에 넣음
+      const at = (tu, v, lift) => { const x = (tu - SU0) * wid, h = -CURL * len * v * v - FOLD * Math.abs(x) + lift;
+        return [ox + d[0] * v * len + s[0] * x + u[0] * h, oy + d[1] * v * len + s[1] * x + u[1] * h, oz + d[2] * v * len + s[2] * x + u[2] * h]; };
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const tu = [0, SU0, 1][i], v = j / 2, p = at(tu, v, 0);
+        FP.push(p[0], p[1], p[2]); FU.push(tu, V0 + v * (1 - V0)); FC.push(tint[0], tint[1], tint[2]);
+      }
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const a = b + j * 3 + i; FI[layer].push(a, a + 1, a + 4, a, a + 4, a + 3); }
+      if (Math.random() < bulbP) { const p = at(SU0 + (Math.random() - 0.5) * 0.6, 0.3 + Math.random() * 0.55, 0.05); treeBulb(p[0], p[1], p[2]); }
+      return at;
+    }
+    const treeBulb = (x, y, z, dim) => bulb(x, y, z, dim ? 0.06 : 0.095, (Math.random() < 0.62 ? WARMW : GOLD).map((v) => v * (dim || 1)));
+    const nv = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+    let kW = 0;
+    for (let yb = 1.05; yb < TREE.h - 0.6; yb += 0.3 + Math.random() * 0.06, kW++) {
+      const Rt = tipR(yb - 0.12 * tipR(yb)), rc = coreR(yb) * 0.95, n = Math.max(5, Math.round((2 * Math.PI * Rt) / 0.6));   // 가지 끝 사이 0.6m
+      const cl0 = Math.min(1.1, Math.max(0.5, 0.42 + 0.14 * Rt)), drop = 0.16 * Rt + 0.05;
+      for (let i = 0; i < n; i++) {
+        const a = ((i + (kW % 2) * 0.5 + (Math.random() - 0.5) * 0.45) / n) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const L = Rt * (0.93 + Math.random() * 0.1), span = Math.max(0.05, L - rc), yl = yb + (Math.random() - 0.5) * 0.14, dl = drop * (0.8 + Math.random() * 0.4);   // 가지마다 높이·처짐이 조금씩 달라 층이 줄무늬로 안 보이게
+        const prof = (t) => [rc + span * t, yl - dl * Math.pow(Math.max(0, t), 1.6)];
+        let t1 = 1;
+        for (let c = 0; c < 8; c++) {
+          const cl = cl0 * (0.88 + Math.random() * 0.24), dt = (cl * 0.9) / span, t0 = t1 - dt;
+          const [r0, y0] = prof(t0), [r1, y1] = prof(t1), yaw = (Math.random() - 0.5) * (c ? 0.5 : 0.25);
+          const dx0 = r1 - r0, cy = Math.cos(yaw), sy = Math.sin(yaw), d = nv(dx0 * (ca * cy - sa * sy), y1 - y0, dx0 * (sa * cy + ca * sy));
+          const tm = Math.max(0, (t0 + t1) / 2), shade = 0.5 + 0.5 * tm;
+          const at = card(cx + ca * r0, y0, cz + sa * r0, d, cl, (Math.random() - 0.5) * 0.5, shade, nv(ca * 0.75 + (Math.random() - 0.5) * 0.2, 0.62, sa * 0.75 + (Math.random() - 0.5) * 0.2), tm > 0.3 ? 0.6 : 0, c);
+          if (c === 0) TIPS.push([...at(SU0, 0.8, 0), ca, sa]);   // 장식 걸 자리: 맨 끝 가지 끝 가까이, 줄기 밑
+          if (t0 <= 0) break;
+          t1 = t0 + dt * 0.3;                               // 30% 씩 겹치게 (더 겹치면 같은 자리를 여러 번 그려 느려짐)
+        }
+      }
+    }
+    // 꼭대기: 위로 솟은 가지 몇 장
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, d = nv(Math.cos(a) * 0.28, 1, Math.sin(a) * 0.28);
+      card(cx, TREE.h - 1.25, cz, d, 1.05, 0, 0.95, nv(Math.cos(a), 0.5, Math.sin(a)), 0); }
+    {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(FP, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(FU, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(FC, 3)); g.setIndex(FI.flat());
+      const m = new THREE.MeshBasicMaterial({ map: spruceTex, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });   // 빛은 색에 구워 둠: 잎이 여러 겹이라 픽셀마다 조명 계산을 안 하는 게 훨씬 가벼움
+      m.alphaToCoverage = true;                              // 바늘잎 가장자리 계단 없이
+      add(new THREE.Mesh(g, m));
+    }
+    // 안쪽 깊은 곳의 은은한 전구 (가지 사이로 비치는 빛)
+    for (let i = 0; i < 320; i++) { const y = 0.6 + Math.random() * (TREE.h - 2.2), a = Math.random() * Math.PI * 2, r = coreR(y) * 1.02; treeBulb(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, 0.55); }
+    // 장식 자리: 가지 끝 중에서 서로 너무 붙지 않게 골라 끝 아래에 매닮
+    {
+      const pick = [], MIN = 0.9;
+      for (let i = TIPS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [TIPS[i], TIPS[j]] = [TIPS[j], TIPS[i]]; }
+      TIPS.forEach((p) => { if (p[1] < 0.75 || p[1] > TREE.h - 1.4) return; if (pick.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < MIN)) return; pick.push(p); });
+      pick.forEach(([x, y, z, ca, sa]) => { const r = (0.13 + Math.random() * 0.06) * (1 - 0.3 * y / TREE.h), o = r * 0.35; orn(x + ca * o, y - 0.04 - r, z + sa * o, r); });   // 아래 층 가지에 덜 묻히게 살짝 바깥
+    }
+    // 꼭대기 별: 큰 빛살 4개 + 작은 빛살 4개, 십자로 두 장 (어느 쪽에서 봐도 별)
     const glowTex = canvasTex(256, 256, (g, w, h) => {
       const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
       r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.08, 'rgba(255,248,230,.85)'); r.addColorStop(0.25, 'rgba(255,236,200,.28)'); r.addColorStop(0.6, 'rgba(255,226,180,.06)'); r.addColorStop(1, 'rgba(255,226,180,0)');
       g.fillStyle = r; g.fillRect(0, 0, w, h);
     });
-    const TREE = { h: 13.6, r: 4.3 }, FIR_S = 1.3, FIR_R = TREE.r * FIR_S;   // FIR_R: 모델 전나무 가지 끝까지의 반지름
-    tree(cx, cz, TREE.h, TREE.r, 5200, 240, 0.1, 0.85);
+    {
+      const S = 0.85, sh = new THREE.Shape(), sy = TREE.h + S * 0.6;
+      for (let i = 0; i < 16; i++) { const a = Math.PI / 2 + (i * Math.PI) / 8, rr = i % 2 ? S * 0.15 : i % 4 === 0 ? S : S * 0.5; const px = Math.cos(a) * rr, py = Math.sin(a) * rr; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
+      const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 }); sg.center();
+      const sm = basic({ color: 0xfffbf2 });
+      [0, Math.PI / 2].forEach((ry) => { const m = new THREE.Mesh(sg, sm); m.position.set(cx, sy, cz); m.rotation.y = ry; add(m); });
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff0d0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.95 }));
+      glow.position.set(cx, sy, cz); glow.scale.setScalar(S * 5.5); add(glow);
+      for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, rr = S * (0.15 + Math.random() * 0.6); bulb(cx + Math.cos(a) * rr * 0.4, sy + Math.sin(a) * rr, cz + Math.sin(a) * rr * 0.4, 0.06, i % 3 ? WARMW : ICE); }
+    }
+    obstacles.push({ x: cx, z: cz, r: TREE.r + 0.45 });
 
     /* 크리스마스 모델 (도현이 고른 파일: 전나무 · 장식 공 · 사탕지팡이 · 선물 상자 · 화환). 시즌에만, 문이 열린 뒤 Winter 질감과 같은 줄로 받음.
        압축(meshopt)된 모델을 풀어 같은 재질끼리 한 덩어리로 합침 → 선물 20개·장식 240개도 그리기 한 번씩 */
@@ -1197,49 +1237,36 @@
         dirty = true; done(m);
       })));
     }
-    // 전나무 (모델): 매끈한 빛 원뿔 밖으로 진짜 가지가 삐져나와 안쪽 불빛이 가지 사이로 보이게. 원뿔 속에 가려질 안쪽 가지는 미리 잘라 냄
-    const firMat = new THREE.MeshLambertMaterial({ color: 0x2c5236, emissive: 0x2a1e0c });
-    glb('images/gallery/models/xmas-fir.glb?v=fcd19f06').then((gl) => {
-      let src = null; gl.scene.traverse((o) => { if (o.isMesh) src = o; });
-      const geo = bake(src, put(cx, 0, cz, 0, FIR_R, TREE.h, FIR_R)), p = geo.attributes.position, span = TREE.h - 0.1, cand = [];
-      for (let i = 0; i < p.count; i++) {                   // 가지 끝(원뿔 밖으로 나온 잎)에도 작은 전구
-        const y = p.getY(i), rr = Math.hypot(p.getX(i) - cx, p.getZ(i) - cz);
-        if (y > 0.5 && y < TREE.h - 0.5 && rr > TREE.r * (1 - (y - 0.1) / span) * 1.08) cand.push(i);
-      }
-      const k0 = LP.length / 3, k1 = LS.length / 2;
-      for (let k = 0; k < Math.min(1000, cand.length); k++) { const i = cand[Math.floor(Math.random() * cand.length)]; bulb(p.getX(i), p.getY(i), p.getZ(i), 0.085); }
-      const bg2 = new THREE.BufferGeometry();
-      bg2.setAttribute('position', new THREE.Float32BufferAttribute(LP.slice(k0 * 3), 3));
-      bg2.setAttribute('tint', new THREE.Float32BufferAttribute(LC.slice(k0 * 3), 3));
-      bg2.setAttribute('sz', new THREE.Float32BufferAttribute(LS.slice(k1 * 2), 2));
-      const pts2 = new THREE.Points(bg2, bulbMat); pts2.frustumCulled = false;
-      return addModel([geo], firMat, [pts2]);
-    }).catch((e) => console.warn('xmas model', e));
     // 트리 밑: 흰 펠트 깔개 + 선물 상자 (모델, 두 겹으로 빙 둘러)
-    flat(2 * (TREE.r + 2.0), 2 * (TREE.r + 2.0), basic({ map: blob, transparent: true, depthWrite: false, opacity: 0.6 }), cx, 0.005, cz, 0);
-    { const skirt = new THREE.Mesh(new THREE.CircleGeometry(TREE.r + 1.65, 64), matte(0xf4efe6, { map: tex('linen', 5, 5, true) })); skirt.rotation.x = -Math.PI / 2; skirt.position.set(cx, 0.012, cz); add(skirt); }
-    const deco = glb('images/gallery/models/xmas-deco.glb?v=c29ca3a1').then((gl) => { const M = {}; gl.scene.traverse((o) => { if (o.isMesh) M[o.name] = o; }); return M; });
+    flat(2 * (TREE.r + 2.4), 2 * (TREE.r + 2.4), basic({ map: blob, transparent: true, depthWrite: false, opacity: 0.6 }), cx, 0.005, cz, 0);
+    { const skirt = new THREE.Mesh(new THREE.CircleGeometry(TREE.r + 1.15, 64), matte(0xf4efe6, { map: tex('linen', 5, 5, true) })); skirt.rotation.x = -Math.PI / 2; skirt.position.set(cx, 0.012, cz); add(skirt); }
+    const deco = glb('images/gallery/models/xmas-deco.glb?v=7d7e34d3').then((gl) => { const M = {}; gl.scene.traverse((o) => { if (o.isMesh) M[o.name] = o; }); return M; });
     const kinds = (M, re) => Object.keys(M).filter((k) => re.test(k)).sort();
     deco.then((M) => {
       const gifts = kinds(M, /Gift_/), out = [];
       for (let i = 0; i < 20; i++) {
-        const o = i % 2, a = (i / 20) * Math.PI * 2 + 0.15 + o * 0.1, rr = TREE.r + (o ? 1.2 : 0.5) + Math.sin(i * 2.3) * 0.1;
+        const o = i % 2, a = (i / 20) * Math.PI * 2 + 0.15 + o * 0.1, rr = TREE.r + (o ? 0.95 : 0.42) + Math.sin(i * 2.3) * 0.08;
         out.push(bake(M[gifts[(i * 3) % gifts.length]], put(cx + Math.cos(a) * rr, 0.012, cz + Math.sin(a) * rr, -a + (i % 3) * 0.5, 1.45 + ((i * 37) % 5) * 0.13 - o * 0.15)));
       }
       return addModel(out, M[gifts[0]].material);
     }).catch((e) => console.warn('xmas model', e));
-    // 트리 장식: 모델 장식 공 12가지 + 사탕지팡이 6가지 (오기 전엔 단순한 금·은 공)
+    // 트리 장식: 장식 공 12가지 · 물방울 · 줄무늬(금·빨강) · 리본 공 · 사탕지팡이를 골고루 (오기 전엔 단순한 금·은 공)
     deco.then((M) => {
-      const balls = kinds(M, /Balls_/), canes = kinds(M, /Cane_/), gB = [], gC = [];
-      OP.forEach(([x, y, z, r], i) => {                       // 공: 지름 2r, 꼭대기 고리가 가지에 걸림. 사탕지팡이: 길이 5r
-        const cane = i % 7 === 3, src = M[cane ? canes[i % canes.length] : balls[(i * 5) % balls.length]];
-        (cane ? gC : gB).push(bake(src, put(x, y + r, z, Math.random() * Math.PI * 2, cane ? r * 5 : r * 2, undefined, undefined, cane ? 0.12 : 0)));
+      const balls = kinds(M, /Balls_/), canes = kinds(M, /Cane_/), byMat = new Map(), PAT = 'bdbrcbRdbrbc';
+      const push = (mesh, m4) => { const k = mesh.material.name; if (!byMat.has(k)) byMat.set(k, { mat: mesh.material, geos: [] }); byMat.get(k).geos.push(bake(mesh, m4)); };
+      OP.forEach(([x, y, z, r], i) => {                       // 모양마다 꼭대기 고리가 (x, y + r, z) 에 걸림
+        const t = PAT[i % PAT.length], ry = Math.random() * Math.PI * 2, col = (i >> 1) % 2 ? 'Red' : 'Gold';
+        if (t === 'c') push(M[canes[i % canes.length]], put(x, y + r, z, ry, r * 5, undefined, undefined, 0.12));
+        else if (t === 'b') push(M[balls[(i * 5) % balls.length]], put(x, y + r, z, ry, r * 2));
+        else if (t === 'R') ['RibbonOrn_Ball', 'RibbonOrn_Ribbon'].forEach((k) => push(M[k], put(x, y + r, z, ry, r * 2.3)));
+        else { const n = `Ornament_${t === 'd' ? 'Drop' : 'Ribbed'}_${col}_`; ['Body', 'CapLoop'].forEach((k) => push(M[n + k], put(x, y + r, z, ry, r * 2))); }
       });
       const bm = M[balls[0]].material; bm.envMapIntensity = 1.5; bm.normalMap = null;   // 작은 공이라 요철 질감은 빼도 같아 보임 (그리는 비용만 줄어듦)
-      return Promise.all([addModel(gB, bm), addModel(gC, M[canes[0]].material)]).then(() => { om.removeFromParent(); om.geometry.dispose(); dirty = true; });
+      byMat.forEach((v) => { v.mat.envMapIntensity = Math.max(v.mat.envMapIntensity, 1.3); });
+      return Promise.all([...byMat.values()].map((v) => addModel(v.geos, v.mat))).then(() => { om.removeFromParent(); om.geometry.dispose(); dirty = true; });
     }).catch((e) => console.warn('xmas model', e));
     // 트리 둘레 낮은 펜스 + 팻말 (다른 방과 같은 모양)
-    const RF = FIR_R + 0.65, nP = 34, ring = (rad, tube, y) => { const t = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 6, 96), blackMat); t.rotation.x = Math.PI / 2; t.position.set(cx, y, cz); add(t); };
+    const RF = TREE.r + 1.45, nP = 36, ring = (rad, tube, y) => { const t = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 6, 96), blackMat); t.rotation.x = Math.PI / 2; t.position.set(cx, y, cz); add(t); };
     ring(RF, 0.011, FENCE_H); ring(RF, 0.006, FENCE_H * 0.45);
     { const geo = new THREE.CylinderGeometry(0.018, 0.018, FENCE_H, 8), inst = new THREE.InstancedMesh(geo, blackMat, nP), mm = new THREE.Matrix4();
       for (let k = 0; k < nP; k++) { const a = (k / nP) * Math.PI * 2; inst.setMatrixAt(k, mm.makeTranslation(cx + Math.cos(a) * RF, FENCE_H / 2, cz + Math.sin(a) * RF)); }
@@ -1337,7 +1364,7 @@
     add(om);
     /* 천장에 매단 눈송이 (모델 눈송이 8가지를 위에서 찍은 그림): 줄 끝에서 천천히 돎 (전구 반짝임과 같은 시계) */
     {
-      const FL = [], coneAt = (y) => FIR_R * Math.max(0, 1 - (y - 0.1) / (TREE.h - 0.1));
+      const FL = [], coneAt = (y) => tipR(y) + 0.3;
       for (let t = 0; FL.length < 40 && t < 5000; t++) {
         const x = x0 + 2 + Math.random() * (2 * half - 4), z = z0 + 2.5 + Math.random() * (2 * half - 4.5), y = 5.8 + Math.random() * 7.4, sz = 0.7 + Math.random() * 0.6;
         if (Math.hypot(x - cx, z - cz) < Math.max(coneAt(y - sz) + sz + 0.8, 3.4)) continue;   // 트리·꼭대기 별과 안 겹치게
