@@ -156,7 +156,7 @@
     var p = total > 0 ? clamp(-r.top / total, 0, 1) : 1;                  // 고정 구간 진행도
     var cp = clamp((vh - r.top) / (vh + r.height), 0, 1);                  // 지나가는 전체 진행도
     if (o.img) o.img.style.opacity = (1 - clamp((p - 0.10) / 0.55, 0, 1)).toFixed(3);
-    if (o.zoom) o.zoom.style.transform = 'scale(' + (1 + cp * 0.1).toFixed(4) + ')';
+    if (o.zoom) o.zoom.style.transform = 'scale(' + (1 + cp * 0.02).toFixed(4) + ')';
   }
   function measureE(o) {                         // 휴대폰: 작은 사진 아래 빈 공간만큼 캡션을 끌어올려 사진에 붙임
     if (!o.label || !o.sticky || !o.frame) return;

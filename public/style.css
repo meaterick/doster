@@ -142,7 +142,7 @@ body.menu-open .site-header { background-color: var(--bg); color: var(--fg); bor
     .hero-img { animation-name: hero-img-out; }
     .hero-content { animation-name: hero-content-out; }
     .negative-fade { view-timeline: --neg; }
-    .negative-fade .pano-zoom { animation: zoom-scroll linear both; animation-timeline: --neg; animation-range: cover 0% cover 100%; }          /* 지나가는 내내 아주 천천히 확대 */
+    .negative-fade .pano-zoom { animation: zoom-pano linear both; animation-timeline: --neg; animation-range: cover 0% cover 100%; }          /* 지나가는 내내 아주 천천히 확대 */
     .negative-fade img[data-negative] { animation: neg-fade linear both; animation-timeline: --neg; animation-range: contain 10% contain 65%; } /* 고정되어 있는 동안 네거티브가 사라짐 */
     .zoom-on-scroll { view-timeline: --zoom; }
     .zoom-on-scroll img { animation: zoom-scroll linear both; animation-timeline: --zoom; animation-range: cover 0% cover 100%; }
@@ -153,6 +153,7 @@ body.menu-open .site-header { background-color: var(--bg); color: var(--fg); bor
 @keyframes hero-content-out { from { opacity: 1; transform: translate3d(0, 0, 0); } 62.5% { opacity: 0; } to { opacity: 0; transform: translate3d(0, calc(var(--hero-h) * -.08), 0); } }
 @keyframes neg-fade { from { opacity: 1; } to { opacity: 0; } }
 @keyframes zoom-scroll { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes zoom-pano { from { transform: scale(1); } to { transform: scale(1.02); } }   /* 파노라마는 필름 홀이 안 잘리게 살짝만 */
 
 /* ---------- 5. 공통 글자 ---------- */
 .eyebrow { font: 500 .6875rem/1.4 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
@@ -242,14 +243,14 @@ img { -webkit-touch-callout: none; }   /* 휴대폰: 사진 길게 눌러 저장
 /* 파노라마: 사진 전체가 보이도록 원래 비율 + 화면 폭. 스크롤하는 동안 화면에 고정되어 네거티브 → 현상된 사진으로 바뀜 */
 .layout-panorama { margin-top: 0; }
 .js .pano-pin { height: 250vh; height: 250svh; }                    /* 이 길이만큼 스크롤하는 동안 사진이 고정됨 */
-.js .pano-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-top: var(--header-h); }
-/* 필름 홀(위·아래 스프로킷)까지 다 보이게: 사진+천천히 확대(1.1배)한 크기가 화면 높이 안에 들어가도록 폭을 줄이고,
-   확대는 frame 밖에서 일어나게 해(overflow: visible) 위아래가 잘리지 않게 함. 좌우만 화면 밖으로 살짝 나감 */
-.pano-sticky { overflow-x: clip; }
-.layout-panorama .frame { --pano-ar: 1.962; --pano-w: min(100%, calc((100svh - var(--header-h) - 9rem) * var(--pano-ar) / 1.1));
-  width: var(--pano-w); height: auto; flex-shrink: 0; overflow: visible; margin: calc(var(--pano-w) / var(--pano-ar) * .05) auto; }
+.js .pano-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: flex-start;
+  padding-top: calc((100vh - min(100vw * 1529 / 3000, 100vh)) / 2); padding-top: calc((100svh - min(100vw * 1529 / 3000, 100svh)) / 2); }   /* 사진을 화면 세로 가운데에(캡션은 그 아래). 아래로 스크롤할 땐 메뉴바가 숨으므로 화면 전체를 씀 */
+/* 화면 폭을 꽉 채움(양옆 검은 띠 없음). 화면이 낮으면 위아래만 똑같이 조금 잘림 — 필름 홀은 사진 가장자리에서 5% 넘게 안쪽이라
+   일반 화면(가로:세로 2.1:1 까지)에서는 위아래 홀이 다 보임. 확대도 1.02배로만 해서 홀을 먹지 않게 */
+.layout-panorama .frame { width: 100%; height: auto; aspect-ratio: 3000 / 1529; max-height: 100vh; max-height: 100svh; flex-shrink: 0; }
+.layout-panorama .pano-zoom { height: 100%; }
 .pano-zoom { position: relative; will-change: transform; }
-.layout-panorama .frame img { height: auto; object-fit: initial; will-change: auto; }
+.layout-panorama .frame img { height: 100%; object-fit: cover; will-change: auto; }
 .layout-full.layout-panorama .frame img[data-negative] { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; will-change: opacity; }
 
 .interlude { padding-block: var(--space-xl) var(--space-l); text-align: center; }
