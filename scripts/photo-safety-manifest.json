@@ -268,6 +268,66 @@
       "width": 693,
       "height": 1024
     },
+    "images/gallery/winter/photo01.webp": {
+      "sha256": "c1dcaa7281b99c84afb83da9c01b92c14973525d2ace3b671bb80f65e369016c",
+      "width": 687,
+      "height": 1024
+    },
+    "images/gallery/winter/photo02.webp": {
+      "sha256": "0ac3860c58c1e119c2f24c8dc83aa64bbc407bf47d40430fd300e713063e693d",
+      "width": 697,
+      "height": 1024
+    },
+    "images/gallery/winter/photo03.webp": {
+      "sha256": "a20d308dd46204ebc232cbcb2e749880d16b26db63bfd8a5d6682ce6de019d85",
+      "width": 694,
+      "height": 1024
+    },
+    "images/gallery/winter/photo04.webp": {
+      "sha256": "8434ce830612a55f5442660423de412969050fa3d94b5a6c1f51948aaf4e06b5",
+      "width": 682,
+      "height": 1024
+    },
+    "images/gallery/winter/photo05.webp": {
+      "sha256": "741b57012dce17bbf5af592b8a341209e1af0d42a4c0c6a4d27f5d8e9d08cce9",
+      "width": 819,
+      "height": 1024
+    },
+    "images/gallery/winter/photo06.webp": {
+      "sha256": "89e7d0b18cd920cf1feafd7f03e852e0d472abfbd3d027fc6a0607f4d9d1c233",
+      "width": 819,
+      "height": 1024
+    },
+    "images/gallery/winter/photo08.webp": {
+      "sha256": "68ebb5c31217a09b61c445d5dc7635ec1e4653e2581874fcf03bb328c1afcf12",
+      "width": 678,
+      "height": 1024
+    },
+    "images/gallery/winter/photo09.webp": {
+      "sha256": "2965838a2557e91f27d42eb9ec39ca63b829b06dba894367a3dec3e99b44aef3",
+      "width": 1024,
+      "height": 679
+    },
+    "images/gallery/winter/photo10.webp": {
+      "sha256": "1d8cd24bc8a567b98b297557a689f2b5bd6bd1d94f50aadf0676ee4680d445ed",
+      "width": 1024,
+      "height": 678
+    },
+    "images/gallery/winter/photo11.webp": {
+      "sha256": "c7d3553bb42dee10011f724ccd2b6ef19b371cd76f426bf653f06f7a9ed7e6e7",
+      "width": 678,
+      "height": 1024
+    },
+    "images/gallery/winter/photo12.webp": {
+      "sha256": "1969d2fc3dea37d34ec2fb0b3ad6e97d04060581cc05aca645ecc6a5e6fa37f0",
+      "width": 679,
+      "height": 1024
+    },
+    "images/gallery/winter/photo13.webp": {
+      "sha256": "baedef67097ee9d28193aa028ef4893de876ef2d47006a3fc54c9b578d04ba5e",
+      "width": 1024,
+      "height": 679
+    },
     "images/guard/about.webp": {
       "sha256": "b4fea5a2feb854d19cbead1220664643a0ab0d37ad1da0b261462c50b89b34eb",
       "width": 360,

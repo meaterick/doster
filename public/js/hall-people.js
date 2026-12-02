@@ -252,6 +252,7 @@ export class Visitor {
     this.fig = makeStick(look); this.g = this.fig.g;
     this.t = Math.random() * 10; this.phase = 0; this.walk = 0; this.inited = false;
     this.tgt = { x: 0, y: 0, z: 0, h: 0, p: 0 }; this.seen = performance.now();
+    this.ox = 0; this.oz = 0; this.seed = Math.random() * Math.PI * 2;   // 다른 사람과 겹치지 않게 옆으로 비켜선 만큼 (전시장이 정함)
     // 발밑 그림자 (조명 계산 없이 동그란 그늘)
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.75), SHADOW()); sh.rotation.x = -Math.PI / 2; sh.position.y = 0.006; sh.renderOrder = 1;
     this.g.add(sh); this.shadow = sh;
@@ -267,9 +268,9 @@ export class Visitor {
   }
   update(dt) {
     this.t += dt;
-    const p = this.g.position, T = this.tgt;
-    const dx = T.x - p.x, dz = T.z - p.z, d = Math.hypot(dx, dz);
-    if (d > 6) { p.x = T.x; p.z = T.z; }                              // 순간이동(VR·다시 접속): 바로
+    const p = this.g.position, T = this.tgt, tx = T.x + this.ox, tz = T.z + this.oz;
+    const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz);
+    if (d > 6) { p.x = tx; p.z = tz; }                                // 순간이동(VR·다시 접속): 바로
     else { const k = 1 - Math.exp(-dt * 7); p.x += dx * k; p.z += dz * k; }
     const sp = Math.min(d, 6) * 7;                                    // 대략 걷는 빠르기 (m/s)
     this.walk += ((T.sit ? 0 : Math.min(1, sp / 1.4)) - this.walk) * Math.min(1, dt * 6);

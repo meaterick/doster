@@ -257,7 +257,7 @@
   import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
   /* 전시 사진 목록 (index.html 의 사진·캡션에서 만든 것). 텍스처는 images/gallery/ 의 sRGB 사본 */
-  const WORKS = [{"room":"01 — People","tex":"images/gallery/people/photo01.webp?v=cfae80f0","ar":0.663,"cap":["Passing By","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo02.webp?v=ddddd995","ar":0.8001,"cap":["Looking for a Four-Leaf Clover","Canon QL17 G3","Vision3 500T","Seoul, 2025"]},{"room":"01 — People","tex":"images/gallery/people/photo03.webp?v=6c77f4ad","ar":0.8002,"cap":["Waiting","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo04.webp?v=f9f69998","ar":1.5083,"cap":["Photographing in Dongmyo","Nikon F4","Lomography 100","Seoul, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo05.webp?v=ed5e1667","ar":0.6723,"cap":["On the Tube","Nikon F4","Lomography 100","Busan, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo06.webp?v=d96dc4a0","ar":0.663,"cap":["Walking Along","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo01.webp?v=cefa90ef","ar":1.5083,"cap":["Out of Bed","Canon QL17 G3","Vision3 500T","Incheon, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo02.webp?v=06b88d2e","ar":0.6747,"cap":["In Passing","Nikon F4","Ektar 100","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo03.webp?v=e4ff54f6","ar":0.8157,"cap":["Afternoon by the Sea","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo04.webp?v=6e31003f","ar":0.8,"cap":["A Cozy Read","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo05.webp?v=c614e5ae","ar":0.663,"cap":["Order in the Streets","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo06.webp?v=841104dc","ar":1.5083,"cap":["The Throw","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo01.webp?v=9b74fcf5","ar":1.5083,"cap":["Serendipity","Canon QL17 G3","Vision3 250D","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo02.webp?v=53db20ea","ar":0.6633,"cap":["On the Grass","Nikon F4","Vision3 250D","Chungju, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo07.webp?v=88e097a7","ar":0.663,"cap":["Serendipity in a Flash","Kodak Ultra F9","Vision3 500T","2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo03.webp?v=2e5f1181","ar":1.2255,"cap":["A Seaside Escape","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo04.webp?v=96b5269a","ar":1.9621,"cap":["Half-Second Handheld Panorama","Mamiya RB67","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo05.webp?v=923e75e9","ar":1.5005,"cap":["Scooping Up the Sea","Canon QL17 G3","Gold 200","Danang, 2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo06.webp?v=3dc4fc6d","ar":0.8,"cap":["The Christmas Tree","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo01.webp?v=48b45591","ar":0.8157,"cap":["@Lee","Mamiya RB67","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo02.webp?v=3bc89866","ar":0.8597,"cap":["@inchan","Mamiya RB67","Gold 200","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo03.webp?v=0e8fa041","ar":0.663,"cap":["@hh3onn","Nikon F4","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo04.webp?v=653b6101","ar":0.6727,"cap":["Nam.1","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo05.webp?v=33609a34","ar":0.674,"cap":["Nam.2","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo06.webp?v=075f0b7d","ar":1.4881,"cap":["@Leee","Nikon F4","Vision3 500T","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo07.webp?v=8d859fe4","ar":0.677,"cap":["@Leeee","Nikon F4","Vision3 500T","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo01.webp?v=5d91cbfe","ar":1.3333,"cap":["Handheld Long-Exposure Legend Fireworks","Mamiya RB67","Portra 400","Busan, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo02.webp?v=7389d705","ar":0.8001,"cap":["Colors","Canon QL17 G3","Vision3 250D","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo03.webp?v=f2ae9ea8","ar":0.663,"cap":["At the Airport","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo04.webp?v=c50b4161","ar":0.8001,"cap":["Riding a Motorcycle...","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo05.webp?v=93f41d88","ar":0.6667,"cap":["A Memory of Her","Nikon Zf","2026"]}];
+  const WORKS = [{"room":"00 — Winter","tex":"images/gallery/winter/photo01.webp?v=d1bea4ed","ar":0.6712,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo02.webp?v=6b7f5c8a","ar":0.6805,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo04.webp?v=0f40cf01","ar":0.6662,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo03.webp?v=a9f47e6f","ar":0.678,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo05.webp?v=88086df1","ar":0.8,"cap":["Merry Christmas","Canon QL17 G3","CineStill 800T","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo06.webp?v=dda618f2","ar":0.7998,"cap":["Little Snowman","Canon QL17 G3","CineStill 800T","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo09.webp?v=32442bef","ar":1.5082,"cap":["Snow on the Bikes","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo08.webp?v=35451ba6","ar":0.6626,"cap":["Christmas Tree at Konkuk Univ. Station","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo11.webp?v=3a6fb20c","ar":0.6626,"cap":["Nam.3","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo12.webp?v=69751f70","ar":0.663,"cap":["Santa, Off Duty","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo10.webp?v=e2cfef3e","ar":1.5093,"cap":["Wine and Canapés","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo13.webp?v=7c1f85bf","ar":1.5082,"cap":["Ho Ho Ho","Nikon AF600","Aerocolor 100","2025"]},{"room":"01 — People","tex":"images/gallery/people/photo01.webp?v=cfae80f0","ar":0.663,"cap":["Passing By","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo02.webp?v=ddddd995","ar":0.8001,"cap":["Looking for a Four-Leaf Clover","Canon QL17 G3","Vision3 500T","Seoul, 2025"]},{"room":"01 — People","tex":"images/gallery/people/photo03.webp?v=6c77f4ad","ar":0.8002,"cap":["Waiting","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo04.webp?v=f9f69998","ar":1.5083,"cap":["Photographing in Dongmyo","Nikon F4","Lomography 100","Seoul, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo05.webp?v=ed5e1667","ar":0.6723,"cap":["On the Tube","Nikon F4","Lomography 100","Busan, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo06.webp?v=d96dc4a0","ar":0.663,"cap":["Walking Along","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo01.webp?v=cefa90ef","ar":1.5083,"cap":["Out of Bed","Canon QL17 G3","Vision3 500T","Incheon, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo02.webp?v=06b88d2e","ar":0.6747,"cap":["In Passing","Nikon F4","Ektar 100","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo03.webp?v=e4ff54f6","ar":0.8157,"cap":["Afternoon by the Sea","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo04.webp?v=6e31003f","ar":0.8,"cap":["A Cozy Read","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo05.webp?v=c614e5ae","ar":0.663,"cap":["Order in the Streets","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo06.webp?v=841104dc","ar":1.5083,"cap":["The Throw","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo01.webp?v=9b74fcf5","ar":1.5083,"cap":["Serendipity","Canon QL17 G3","Vision3 250D","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo02.webp?v=53db20ea","ar":0.6633,"cap":["On the Grass","Nikon F4","Vision3 250D","Chungju, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo07.webp?v=88e097a7","ar":0.663,"cap":["Serendipity in a Flash","Kodak Ultra F9","Vision3 500T","2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo03.webp?v=2e5f1181","ar":1.2255,"cap":["A Seaside Escape","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo04.webp?v=96b5269a","ar":1.9621,"cap":["Half-Second Handheld Panorama","Mamiya RB67","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo05.webp?v=923e75e9","ar":1.5005,"cap":["Scooping Up the Sea","Canon QL17 G3","Gold 200","Danang, 2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo06.webp?v=3dc4fc6d","ar":0.8,"cap":["The Christmas Tree","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo01.webp?v=48b45591","ar":0.8157,"cap":["@Lee","Mamiya RB67","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo02.webp?v=3bc89866","ar":0.8597,"cap":["@inchan","Mamiya RB67","Gold 200","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo03.webp?v=0e8fa041","ar":0.663,"cap":["@hh3onn","Nikon F4","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo04.webp?v=653b6101","ar":0.6727,"cap":["Nam.1","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo05.webp?v=33609a34","ar":0.674,"cap":["Nam.2","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo06.webp?v=075f0b7d","ar":1.4881,"cap":["@Leee","Nikon F4","Vision3 500T","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo07.webp?v=8d859fe4","ar":0.677,"cap":["@Leeee","Nikon F4","Vision3 500T","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo01.webp?v=5d91cbfe","ar":1.3333,"cap":["Handheld Long-Exposure Legend Fireworks","Mamiya RB67","Portra 400","Busan, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo02.webp?v=7389d705","ar":0.8001,"cap":["Colors","Canon QL17 G3","Vision3 250D","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo03.webp?v=f2ae9ea8","ar":0.663,"cap":["At the Airport","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo04.webp?v=c50b4161","ar":0.8001,"cap":["Riding a Motorcycle...","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo05.webp?v=93f41d88","ar":0.6667,"cap":["A Memory of Her","Nikon Zf","2026"]}];
   const ROOM_TEXT = {"people": "Strangers who looked back. Friends who didn't notice. Every face carries a weather of its own.", "daily": "Nothing happens here — a hotel bed, a beach at dusk, a page turned, a throw across the grass. That is exactly why I keep them.", "film": "Thirty-six frames. No preview. Film taught me to wait for a moment instead of chasing it.", "portrait": "A portrait is an agreement: you let me look, and I try to see.", "experimental": "Long exposures, shutters left open on purpose — letting the light draw its own lines."};
 
   const $ = (id) => document.getElementById(id);
@@ -516,7 +516,7 @@
   const WINTER = SEASON ? (() => {
     const door = { x: lobby.cx - 5.8, z: lobby.cz + HALF };
     const CL = 6.4, CW = 3.4, CH = 3.6, half = 11, z0 = door.z + CL;
-    return { key: 'winter', label: '00 — Winter', i: WI, door, CL, CW, CH, half, z0, cx: door.x, cz: z0 + half, h: 15.5, works: [], theme: { wall: 0xf3eee5 } };
+    return { key: 'winter', label: '00 — Winter', i: WI, door, CL, CW, CH, half, z0, cx: door.x, cz: z0 + half, h: 15.5, works: WORKS.filter((w) => w.room === '00 — Winter'), theme: { wall: 0xf3eee5 } };
   })() : null;
   if (WINTER) lobby.extraDoors = [{ side: 'S', x: WINTER.door.x, z: WINTER.door.z, to: WI }];
   const doorsOn = (r, side) => [r.doors[side]].filter(Boolean).concat((r.extraDoors || []).filter((d) => d.side === side));
@@ -872,7 +872,7 @@
   const FENCE_D = 0.6, FENCE_H = 0.26, posts = [];
   function fence(W, lo, hi) {
     const [nx, nz] = W.n, line = W.line + (W.axis === 'x' ? nz : nx) * FENCE_D;
-    const lim0 = (W.axis === 'x' ? W.r.cx : W.r.cz) - HALF + 0.35, lim1 = lim0 + SIDE - 0.7;
+    const RH = W.r.half || HALF, lim0 = (W.axis === 'x' ? W.r.cx : W.r.cz) - RH + 0.35, lim1 = lim0 + 2 * RH - 0.7;
     if (W.r === film && W.line === part.z - WALL_T / 2) { lo = Math.max(lo, part.x0 + 0.05); hi = Math.min(hi, part.x1 - 0.05); }
     lo = Math.max(lo, lim0); hi = Math.min(hi, lim1);
     const len = hi - lo, n = Math.max(2, Math.ceil(len / 1.7) + 1), mid = (lo + hi) / 2;
@@ -927,7 +927,7 @@
       const words = (w.cap[0] || '').split(' '); let line = '', y = 72, n = 0;
       words.forEach((wd) => { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > 450 && line && n < 1) { g.fillText(line, 30, y); y += 48; line = wd; n++; } else line = t; });
       g.fillText(line, 30, y);
-      g.fillStyle = '#6f6c66'; g.font = '24px ui-monospace, "SF Mono", Menlo, monospace'; w.cap.slice(1).forEach((s, i) => g.fillText(s, 30, 186 + i * 32));
+      g.fillStyle = '#6f6c66'; g.font = '24px ui-monospace, "SF Mono", Menlo, monospace'; w.cap.slice(1).forEach((s, i) => g.fillText(s, 30, (w.cap[0] ? 186 : 64) + i * 32));   // 제목 없는 사진은 위에서부터
     });
   }
   function bendG(half, h, R, Rc, segs) {                   // 원통 안쪽 면 (중심 = 앞쪽 Rc 지점), half = 반각
@@ -999,7 +999,7 @@
       const ox = W.axis === 'x' ? off : 0, oz = W.axis === 'x' ? 0 : off;
       [x, z] = at(0.008);
       plane((sz.lamps === 1 ? fw + 1.9 : fw / sz.lamps + 2.2), hp, basic({ map: poolTex(frac), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: dark ? 0.85 : 1 }), x + ox, bottom + hp / 2, z + oz, ry);
-      [x, z] = at(1.6); lampAt(x + ox, r.h, z + oz, new THREE.Vector3(p.x + ox, cy + 0.1, p.z + oz));
+      [x, z] = at(1.6); if (W.lamp !== false) lampAt(x + ox, r.h, z + oz, new THREE.Vector3(p.x + ox, cy + 0.1, p.z + oz));   // Winter 방은 천장이 너무 높아 레일 조명 없이 빛만
     }
     [x, z] = at(0.8); flat(Math.max(2.0, fw * 0.9), 1.4, basic({ map: floorGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), x, 0.004, z, ry);
     const plaque = plaqueTex(w);
@@ -1016,7 +1016,6 @@
     posts.forEach(([x, z], k) => inst.setMatrixAt(k, m4.makeTranslation(x, FENCE_H / 2, z)));
     scene.add(inst);
   }
-  const photoMeshes = frames.map((f) => f.photo);
 
   /* ---------- 🎄 00 Winter: 통로 + 따뜻하고 밝은 흰 방 + 아주 큰 크리스마스 트리 ----------
      전구는 셰이더 점(Points) 하나로 모두 그림 (트리·통로·화환 전부 한 번에), 장식 공은 InstancedMesh 하나 */
@@ -1042,7 +1041,8 @@
     /* 통로 */
     const CW = W.CW, CH = W.CH, cMid = (W.door.z + z0) / 2, cLen = z0 - W.door.z;
     plane(CW, cLen, surf(0xfffaf3, { map: tex('woodfloor', CW / 2, cLen / 2, true), normalMap: tex('woodfloor_n', CW / 2, cLen / 2), normalScale: NS(0.6), roughnessMap: tex('woodfloor_r', CW / 2, cLen / 2), roughness: 1, envMapIntensity: 0.5 }), dx, 0.003, cMid, 0, -Math.PI / 2);
-    plane(CW, cLen, matte(0xf2ece2, { map: tex('plaster', CW / 2, cLen / 2, true), emissive: 0x8f877a }), dx, CH, cMid, 0, Math.PI / 2);
+    // 천장: 방 쪽 끝이 문 위 벽(인방) 밑면과 같은 높이에 겹쳐 깜빡였음 → 1cm 아래로 내려 인방 밑면까지 밝은 천장으로 덮음
+    plane(CW, cLen, matte(0xf2ece2, { map: tex('plaster', CW / 2, cLen / 2, true), emissive: 0x8f877a }), dx, CH - 0.01, cMid, 0, Math.PI / 2);
     const sideLen = z0 - WALL_T - zA;
     [-1, 1].forEach((s) => {
       box(WALL_T, CH, sideLen, wWall, dx + s * (CW / 2 + WALL_T / 2), CH / 2, zA + sideLen / 2, 0, true);
@@ -1072,14 +1072,25 @@
     seg(x0, z0, dx - CW / 2, z0); seg(dx + CW / 2, z0, x1, z0); seg(x1, z0, x1, z1); seg(x1, z1, x0, z1); seg(x0, z1, x0, z0);
     // 벽마다: 아래 그늘 · 위 그늘 · 천장 아래 간접조명 줄 · 위에서 씻어 내리는 따뜻한 빛
     const washM = basic({ map: washTex(0.1, 0.94), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.75 });
+    const gapL = dx - CW / 2, gapR = dx + CW / 2;             // 북쪽 벽의 통로 구멍
     [[0, 1, x0, x1, z0], [0, -1, x0, x1, z1], [1, 0, z0, z1, x0], [-1, 0, z0, z1, x1]].forEach(([nx, nz, a, b, line]) => {
-      const len = b - a, mid = (a + b) / 2, ry = rotFor(nx, nz), px = nx ? line + nx * 0.004 : mid, pz = nx ? mid : line + nz * 0.004;
-      plane(len, 0.55, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.55 }), px, 0.275, pz, ry);
-      plane(len, 0.018, basic({ color: 0x1a1816 }), nx ? line + nx * 0.003 : mid, 0.009, nx ? mid : line + nz * 0.003, ry);
+      const len = b - a, mid = (a + b) / 2, ry = rotFor(nx, nz), north = nz === 1;
+      (north ? [[a, gapL], [gapR, b]] : [[a, b]]).forEach(([sa, sb]) => {   // 아래 그늘·걸레받이 줄·바닥 그늘은 통로 앞에서 끊음
+        const sl = sb - sa, sm = (sa + sb) / 2, px = nx ? line + nx * 0.004 : sm, pz = nx ? sm : line + nz * 0.004;
+        plane(sl, 0.55, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.55 }), px, 0.275, pz, ry);
+        plane(sl, 0.018, basic({ color: 0x1a1816 }), nx ? line + nx * 0.003 : sm, 0.009, nx ? sm : line + nz * 0.003, ry);
+        flat(nx ? 0.7 : sl, nx ? sl : 0.7, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.25 }), nx ? line + nx * 0.35 : sm, 0.003, nx ? sm : line + nz * 0.35, 0);
+      });
+      const px = nx ? line + nx * 0.004 : mid, pz = nx ? mid : line + nz * 0.004;
       plane(len, 0.9, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.35 }), px, H - 0.45, pz, ry).rotation.z = Math.PI;
-      plane(len, H, washM, nx ? line + nx * 0.008 : mid, H / 2, nx ? mid : line + nz * 0.008, ry);
+      if (north) {                                         // 씻어 내리는 빛도 통로 구멍만 빼고 (ㄷ자 판, 무늬는 벽 전체 기준 그대로)
+        const L = -len / 2, R = len / 2, B = -H / 2, T = H / 2, gl = gapL - mid, gr = gapR - mid, gt = CH - H / 2, V = (x, y) => new THREE.Vector2(x, y);
+        const geo = new THREE.ShapeGeometry(new THREE.Shape([V(L, B), V(gl, B), V(gl, gt), V(gr, gt), V(gr, B), V(R, B), V(R, T), V(L, T)]));
+        const pp = geo.attributes.position, uv = geo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) - L) / len, (pp.getY(i) - B) / H);
+        const m = new THREE.Mesh(geo, washM); m.position.set(mid, H / 2, line + 0.008); m.rotation.y = ry; add(m);
+      } else plane(len, H, washM, nx ? line + nx * 0.008 : mid, H / 2, nx ? mid : line + nz * 0.008, ry);
       box(nx ? 0.05 : len - 0.2, 0.04, nx ? len - 0.2 : 0.05, basic({ color: warm }), nx ? line + nx * 0.06 : mid, H - 0.7, nx ? mid : line + nz * 0.06);
-      flat(nx ? 0.7 : len, nx ? len : 0.7, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.25 }), nx ? line + nx * 0.35 : mid, 0.003, nx ? mid : line + nz * 0.35, 0);
     });
     // 천장 매입등 (트리 꼭대기 주변은 비움)
     const dl = new THREE.CircleGeometry(0.2, 20), dlM = basic({ color: 0xfff3dc });
@@ -1106,7 +1117,7 @@
     }, { repeat: true });
     const needle = new THREE.MeshLambertMaterial({ color: 0xffffff, map: needleTex, emissive: 0xffe2b0, emissiveMap: glowDots, emissiveIntensity: 1.5, side: THREE.DoubleSide });
     function tree(x, z, Ht, R, nB, nO, bSize, star) {
-      const y0 = Ht * 0.07, span = Ht - y0, tiers = Math.max(5, Math.round(Ht * 1.1)), geos = [];
+      const y0 = 0.1, span = Ht - y0, tiers = Math.max(5, Math.round(Ht * 1.1)), geos = [];   // 아래 가지가 바닥 가까이까지 내려와 줄기가 안 보임
       for (let k = 0; k < tiers; k++) {
         const f0 = k / tiers, f1 = Math.min(1, f0 + 1.7 / tiers), h = span * (f1 - f0);
         const rb = R * (1 - f0) * 1.045, rt = f1 >= 1 ? 0 : R * (1 - f1) * 0.93;
@@ -1122,17 +1133,15 @@
         g.translate(0, y0 + span * f0 + h / 2, 0);
         geos.push(g);
       }
-      const trunk = new THREE.CylinderGeometry(R * 0.07, R * 0.09, y0 + 0.4, 12, 1, true); trunk.translate(0, (y0 + 0.4) / 2 - 0.2, 0);
       const fol = new THREE.Mesh(mergeGeometries(geos), needle); fol.geometry.computeVertexNormals();
       fol.position.set(x, 0, z); add(fol);
-      const tr = new THREE.Mesh(trunk, matte(0x3b2a1e)); tr.position.set(x, 0, z); add(tr);
       for (let i = 0; i < nB; i++) {
         const f = 1 - Math.sqrt(Math.random()), a = Math.random() * Math.PI * 2, deep = Math.random() < 0.18 ? 0.86 : 1;
         const r = R * (1 - f) * (1.0 + Math.random() * 0.08) * deep + 0.03;
         bulb(x + Math.cos(a) * r, y0 + span * f, z + Math.sin(a) * r, bSize);
       }
       for (let i = 0; i < nO; i++) {
-        const f = Math.min(0.93, 1 - Math.sqrt(Math.random())), a = Math.random() * Math.PI * 2, s = (0.045 + Math.random() * 0.05) * (R / 4) + 0.03;
+        const f = Math.min(0.93, Math.max(0.02, 1 - Math.sqrt(Math.random()))), a = Math.random() * Math.PI * 2, s = (0.045 + Math.random() * 0.05) * (R / 4) + 0.03;
         const r = R * (1 - f) * 1.03 + s * 0.4;
         orn(x + Math.cos(a) * r, y0 + span * f - s * 0.6, z + Math.sin(a) * r, s);
       }
@@ -1156,16 +1165,12 @@
     });
     const TREE = { h: 12.6, r: 4.0 };
     tree(cx, cz, TREE.h, TREE.r, 5200, 300, 0.1, 0.85);
-    tree(dx - 3.3, z0 + 1.7, 3.4, 1.05, 260, 26, 0.075, 0);   // 입구 양옆 작은 트리
-    tree(dx + 3.3, z0 + 1.7, 3.4, 1.05, 260, 26, 0.075, 0);
-    tree(x0 + 2.8, z1 - 2.8, 5.2, 1.65, 420, 40, 0.085, 0);    // 안쪽 두 모서리
-    tree(x1 - 2.8, z1 - 2.8, 5.2, 1.65, 420, 40, 0.085, 0);
     // 트리 밑: 흰 펠트 깔개 + 선물 상자
-    flat(2 * (TREE.r + 0.6), 2 * (TREE.r + 0.6), basic({ map: blob, transparent: true, depthWrite: false, opacity: 0.6 }), cx, 0.005, cz, 0);
-    { const skirt = new THREE.Mesh(new THREE.CircleGeometry(TREE.r + 0.35, 64), matte(0xf4efe6, { map: tex('linen', 4, 4, true) })); skirt.rotation.x = -Math.PI / 2; skirt.position.set(cx, 0.012, cz); add(skirt); }
+    flat(2 * (TREE.r + 1.2), 2 * (TREE.r + 1.2), basic({ map: blob, transparent: true, depthWrite: false, opacity: 0.6 }), cx, 0.005, cz, 0);
+    { const skirt = new THREE.Mesh(new THREE.CircleGeometry(TREE.r + 0.95, 64), matte(0xf4efe6, { map: tex('linen', 4, 4, true) })); skirt.rotation.x = -Math.PI / 2; skirt.position.set(cx, 0.012, cz); add(skirt); }
     const GIFT = [[0xf2ece0, 0xb08a3e], [0x8c2f2f, 0xe8d6a8], [0x2f5a46, 0xe8d6a8], [0xd8b26a, 0xf7f2e8], [0x2d3a5a, 0xd8b26a], [0xe9e3d6, 0x8c2f2f]];
     for (let i = 0; i < 14; i++) {
-      const a = (i / 14) * Math.PI * 2 + 0.2, rr = TREE.r + (i % 2 ? -0.15 : 0.2), [bc, rc] = GIFT[i % GIFT.length];
+      const a = (i / 14) * Math.PI * 2 + 0.2, rr = TREE.r + (i % 2 ? 0.4 : 0.62), [bc, rc] = GIFT[i % GIFT.length];
       const w = 0.45 + ((i * 37) % 5) * 0.09, h = 0.32 + ((i * 53) % 4) * 0.1, d = 0.4 + ((i * 29) % 4) * 0.08;
       const g = new THREE.Group(); g.position.set(cx + Math.cos(a) * rr, 0, cz + Math.sin(a) * rr); g.rotation.y = -a + (i % 3) * 0.3;
       const bx = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), surf(bc, { roughness: 0.55 })); bx.position.y = h / 2; g.add(bx);
@@ -1176,7 +1181,7 @@
       add(g);
     }
     // 트리 둘레 낮은 펜스 + 팻말 (다른 방과 같은 모양)
-    const RF = TREE.r + 1.15, nP = 28, ring = (rad, tube, y) => { const t = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 6, 96), blackMat); t.rotation.x = Math.PI / 2; t.position.set(cx, y, cz); add(t); };
+    const RF = TREE.r + 1.45, nP = 30, ring = (rad, tube, y) => { const t = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 6, 96), blackMat); t.rotation.x = Math.PI / 2; t.position.set(cx, y, cz); add(t); };
     ring(RF, 0.011, FENCE_H); ring(RF, 0.006, FENCE_H * 0.45);
     { const geo = new THREE.CylinderGeometry(0.018, 0.018, FENCE_H, 8), inst = new THREE.InstancedMesh(geo, blackMat, nP), mm = new THREE.Matrix4();
       for (let k = 0; k < nP; k++) { const a = (k / nP) * Math.PI * 2; inst.setMatrixAt(k, mm.makeTranslation(cx + Math.cos(a) * RF, FENCE_H / 2, cz + Math.sin(a) * RF)); }
@@ -1199,7 +1204,7 @@
     };
     wreath(x0, cz, 1, 0, 7.6, 1.5); wreath(x1, cz, -1, 0, 7.6, 1.5); wreath(cx, z1, 0, -1, 8.2, 1.9);
     // 앉아서 트리를 올려다보는 벤치 두 개
-    [-1, 1].forEach((s) => { const bx = cx + s * 4.4, bz = z1 - 2.3; bench(bx, bz, Math.atan2(cx - bx, cz - bz), WI, 2.4); });
+    [-1, 1].forEach((s) => { const bx = cx + s * 4.4, bz = cz + RF + 1.7; bench(bx, bz, Math.atan2(cx - bx, cz - bz), WI, 2.4); });
     // 입구 옆 벽: 방 이름 (웹사이트 Room 00 과 같은 글)
     { const tx = canvasTex(1200, 760, (g, Wd, Hd) => {
         const L = 30; g.fillStyle = 'rgba(23,23,22,.55)'; g.font = `500 44px ${MONO}`; g.fillText('ROOM 00', L, 70);
@@ -1217,6 +1222,32 @@
         g.textAlign = 'center'; g.fillStyle = 'rgba(23,23,22,.55)'; g.font = `600 44px ${MONO}`; g.fillText('BACK TO', Wd / 2, 62);
         g.fillStyle = '#171716'; g.font = `600 110px ${SANS}`; g.fillText('Lobby  →', Wd / 2, 200); });
       plane(2.8, 0.7, basic({ map: tx, transparent: true }), dx, CH + 0.55, z0 + 0.012, 0); }
+
+    /* 사진 (웹사이트 Room 00 과 같은 순서): 왼쪽 벽 2026 → 맞은편 벽 → 오른쪽 벽, 한 바퀴 돌며 늘 왼쪽에서 오른쪽으로 보도록 벽 가운데에 모아 걺 */
+    {
+      const p0 = posts.length, GAP = 1.0;
+      [{ axis: 'z', line: x1, n: [-1, 0], c: cz, dir: 1, k: 4 },       // 들어와서 왼쪽 벽: 입구 → 안쪽
+        { axis: 'x', line: z1, n: [0, -1], c: cx, dir: -1, k: 4 },     // 맞은편 벽
+        { axis: 'z', line: x0, n: [1, 0], c: cz, dir: -1, k: 4 }       // 오른쪽 벽: 안쪽 → 입구
+      ].reduce((k, wd) => {
+        const items = W.works.slice(k, k + wd.k); if (!items.length) return k + wd.k;
+        const Wd = { axis: wd.axis, line: wd.line, n: wd.n, dir: wd.dir, h: 4.4, r: W, lamp: false };
+        const sizes = items.map(sizeOf), tot = sizes.reduce((sum, z) => sum + z.fw, 0) + GAP * (items.length - 1);
+        let at = wd.dir >= 0 ? wd.c - tot / 2 : wd.c + tot / 2, lo = Infinity, hi = -Infinity;
+        items.forEach((w, j) => {
+          const sz = sizes[j], c = wd.dir >= 0 ? at + sz.fw / 2 : at - sz.fw / 2;
+          at = wd.dir >= 0 ? at + sz.fw + GAP : at - sz.fw - GAP;
+          hang(W, w, wd.axis === 'x' ? { x: c, z: wd.line } : { x: wd.line, z: c }, Wd, sz);
+          lo = Math.min(lo, c - sz.fw / 2 - 0.4); hi = Math.max(hi, c + sz.fw / 2 + 0.4);
+        });
+        fence(Wd, lo, hi);
+        return k + wd.k;
+      }, 0);
+      const ps = posts.splice(p0), geo = new THREE.CylinderGeometry(0.018, 0.018, FENCE_H, 8), inst = new THREE.InstancedMesh(geo, blackMat, ps.length), mm = new THREE.Matrix4();
+      ps.forEach(([px, pz], k) => inst.setMatrixAt(k, mm.makeTranslation(px, FENCE_H / 2, pz)));
+      add(inst);
+      frames.sort((a, b) => WORKS.indexOf(a.w) - WORKS.indexOf(b.w));   // Room 00 사진이 맨 앞 (관람 순서도 About → Winter → People)
+    }
 
     /* 전구 한 번에 그리기: 화면 크기에 맞춘 점 + 천천히 숨 쉬듯 반짝임 */
     const bg = new THREE.BufferGeometry();
@@ -1255,6 +1286,8 @@
     const hit = plane(DOOR_W - 0.1, DOOR_H - 0.05, basic({ visible: false, side: THREE.DoubleSide }), dx, (DOOR_H - 0.05) / 2, W.door.z, 0);
     hit.userData.door = { winter: true }; doorHits.push(hit);
   }
+
+  const photoMeshes = frames.map((f) => f.photo);          // (Winter 방 사진까지 건 뒤)
 
   /* ---------- 사진 텍스처: 가까운 것만 불러오고, 멀어지면 내림 ---------- */
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -1418,7 +1451,10 @@
 
   /* ---------- 관람 순서: 방마다 [입구 가벽(방 이름·글) → 사진들] ---------- */
   const stops = [{ kind: 'about', r: lobby }];             // 로비: About 벽 → (겨울: 00 Winter) → 01 People …
-  if (WINTER) stops.push({ kind: 'winter', r: WINTER });
+  if (WINTER) {
+    stops.push({ kind: 'winter', r: WINTER });
+    frames.forEach((f, i) => { if (f.r === WINTER) { f.stop = stops.length; stops.push({ kind: 'photo', r: WINTER, f, fi: i }); } });
+  }
   const winterStop = () => stops.findIndex((s) => s.kind === 'winter');
   rooms.forEach((r) => {
     if (!r.i) return;
@@ -1675,7 +1711,7 @@
         $('count').textContent = '— / ' + frames.length;
       } else {
         const c = st.f.w.cap;
-        cap.appendChild(el('span', 't', c[0] || ''));
+        if (c[0]) cap.appendChild(el('span', 't', c[0]));     // Room 00 앞 4장처럼 제목 없는 사진은 촬영 정보만
         const m = el('span', 'm', '');
         c.slice(1).forEach((s) => m.appendChild(el('span', '', s)));
         cap.appendChild(m);
@@ -1965,7 +2001,7 @@
   }
   function startPeople() {
     if (MP === 'off') return;
-    import('./js/hall-people.js?v=9316604d').then(async (mod) => {
+    import('./js/hall-people.js?v=3ff42ee3').then(async (mod) => {
       await mod.loadModel(new URL('js/stickman.js?v=031a3db2', location.href).href);
       people = mod;
       if (MP === 'demo') return demoPeople();
@@ -2004,10 +2040,45 @@
       b.v.set([b.pos.x, EYE, b.pos.z, b.yaw, 0], EYE);
     });
   }
+  /* 서로 겹치지 않게: 같은 자리에 선 사람(투어의 같은 정류장 등)은 어깨 너비만큼 비켜 서고, 내(카메라) 자리도 비워 둠.
+     실제 위치(tgt)는 그대로 두고 비켜선 만큼(ox, oz)만 바꿈 → 자리가 비면 천천히 원래 자리로. 앉은 사람은 그대로 */
+  const BODY_R = 0.36, ME_R = 0.8, _sp = { x: 0, z: 0 };   // 사람 사이 72cm, 나와는 80cm
+  function spreadPeople(dt) {
+    const L = [], k = Math.exp(-dt * 1.5);
+    visitors.forEach((v) => { if (!v.inited) return; v.ox *= k; v.oz *= k; v._x = v.tgt.x + v.ox; v._z = v.tgt.z + v.oz; L.push(v); });
+    if (!L.length) return;
+    let fx, fz;                                             // 내가 바라보는 방향: 비켜서는 사람이 내 앞(사진과 나 사이)을 막지 않게 옆으로
+    if (xrOn) { camera.getWorldPosition(_me); camera.getWorldDirection(_dir); const l = Math.hypot(_dir.x, _dir.z) || 1; fx = _dir.x / l; fz = _dir.z / l; }
+    else { _me.copy(camPos); const h = heading + yaw; fx = -Math.sin(h); fz = -Math.cos(h); }
+    for (let it = 0; it < 3; it++) {
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j], wa = a.tgt.sit ? 0 : 1, wb = b.tgt.sit ? 0 : 1;
+        if (!wa && !wb) continue;
+        let dx = b._x - a._x, dz = b._z - a._z, d = Math.hypot(dx, dz);
+        if (d >= 2 * BODY_R) continue;
+        if (d < 1e-4) { dx = Math.cos(b.seed); dz = Math.sin(b.seed); } else { dx /= d; dz /= d; }   // 완전히 같은 자리: 사람마다 정해진 방향으로
+        const o = (2 * BODY_R - d) / (wa + wb);
+        a._x -= dx * o * wa; a._z -= dz * o * wa; b._x += dx * o * wb; b._z += dz * o * wb;
+      }
+      L.forEach((v) => {
+        if (v.tgt.sit) return;
+        let dx = v._x - _me.x, dz = v._z - _me.z, d = Math.hypot(dx, dz);
+        if (d >= ME_R) return;
+        if (d < 1e-4) { dx = Math.cos(v.seed); dz = Math.sin(v.seed); } else { dx /= d; dz /= d; }
+        if (dx * fx + dz * fz > -0.2) { const side = (dx * -fz + dz * fx) || Math.cos(v.seed), sg = side >= 0 ? 1 : -1; dx = -fz * sg; dz = fx * sg; }   // 앞쪽이면 바로 옆으로
+        v._x = _me.x + dx * ME_R; v._z = _me.z + dz * ME_R;
+      });
+    }
+    L.forEach((v) => {
+      if (!v.tgt.sit && Math.abs(v._x - v.tgt.x) + Math.abs(v._z - v.tgt.z) > 1e-3) { _sp.x = v._x; _sp.z = v._z; collide(_sp); v._x = _sp.x; v._z = _sp.z; }   // 비켜서다 벽·펜스로 들어가지 않게
+      v.ox = v._x - v.tgt.x; v.oz = v._z - v.tgt.z;
+    });
+  }
   function stepPeople(now) {                                // 캐릭터 움직이기 + 보이는 방에 있는 사람만 그림 (보이면 1초에 30번 다시 그림)
     if (!visitors.size) { lastPT = now; return false; }
     const dt = Math.min(0.1, Math.max(0.001, (now - lastPT) / 1000)); lastPT = now;
     if (bots.length) stepBots(dt);
+    spreadPeople(dt);
     let show = false;
     visitors.forEach((v) => {
       v.update(dt);
