@@ -1010,11 +1010,13 @@
   canvas.addEventListener('webglcontextlost', () => frames.forEach((f) => { if (f.tex) dropPhoto(f); }));
   canvas.addEventListener('webglcontextrestored', () => { wantTextures(lastCenter); dirty = true; });
 
-  /* ---------- 소리: 전부 브라우저에서 직접 합성 (음원 파일 없음) ----------
-     공간 소리 · 아주 작은 히터 · 방 울림 · 배경음악(피아노). 음악은 이어폰 속이 아니라 각 방 천장 스피커에서 나와 방에 울리는 것처럼 */
+  /* ---------- 소리: 공간 소리 · 아주 작은 히터 · 방 울림은 브라우저에서 직접 합성 ----------
+     배경음악은 메인 사이트와 같은 Ditto (도현이 편곡한 크리스마스 오케스트라 버전, audio/ditto-christmas.mp3).
+     이어폰 속이 아니라 각 방 천장 스피커에서 멀리 은은하게 나와 방에 울리는 것처럼 */
   const sfx = (() => {
-    let ctx = null, on = false, master, wet, dry, roomTone, roomLP, hum, heater, heaterFan, timer = null, nextBar = 0, bar = 0, musicIn;
+    let ctx = null, on = false, master, wet, dry, roomTone, roomLP, hum, heater, heaterFan, musicIn, musicVol, song = null, pauseT = 0;
     const speakers = [];                                   // 방마다 천장 스피커 2개
+    const SONG = 'audio/ditto-christmas.mp3', MUSIC = 0.1;    // 음악 크기 (작을수록 은은함)
     const ROOMWET = { lobby: 0.5, people: 0.42, daily: 0.34, film: 0.38, portrait: 0.35, experimental: 0.62 };
     function noiseBuf(sec, color) {
       const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -1053,7 +1055,14 @@
       wet = ctx.createGain(); wet.gain.value = 0.45; dry = ctx.createGain(); dry.gain.value = 1;
       verb.connect(wet); wet.connect(master); dry.connect(master);
       // 음악 → 스피커 소리 색 (작은 천장 스피커: 저음·초고음이 조금 빠짐) → 방마다 스피커 2개 (3D 위치) → 직접음 + 방 울림
-      musicIn = ctx.createGain(); musicIn.gain.value = 0.4;
+      musicIn = ctx.createGain(); musicIn.gain.value = MUSIC;
+      song = new Audio(SONG); song.loop = true; song.preload = 'auto';
+      musicVol = ctx.createGain(); musicVol.gain.value = 0;               // 켤 때 천천히 들어오게 (setOn)
+      ctx.createMediaElementSource(song).connect(musicVol); musicVol.connect(musicIn);
+      try {                                                                // 메인 사이트에서 듣던 곳부터 이어서
+        const s = JSON.parse(sessionStorage.getItem('doster-sound') || 'null');
+        if (s && s.t) song.currentTime = s.t;
+      } catch (e) { /* 처음부터 */ }
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 85;
       const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 7500;
       const pk = ctx.createBiquadFilter(); pk.type = 'peaking'; pk.frequency.value = 1800; pk.gain.value = 1.5; pk.Q.value = 0.8;
@@ -1083,40 +1092,6 @@
       hum = ctx.createGain(); hum.gain.value = 0; hum.connect(master);
       [120, 240].forEach((f, i) => { const o = ctx.createOscillator(); o.frequency.value = f; const g = ctx.createGain(); g.gain.value = [0.005, 0.0022][i]; o.connect(g); g.connect(hum); o.start(); });
     }
-    /* 배경음악: 피아노만. 느린 화음 (F△9 → Em7 → Dm9 → C△7), 왼손은 낮게 펼친 화음, 오른손은 드문드문 — 매번 새로 만들어서 같은 곡이 반복되지 않음 */
-    const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
-    const LH = [[53, 60, 64, 67], [52, 59, 62, 67], [50, 57, 60, 64], [48, 55, 59, 64]];
-    const RH = [[69, 72, 74, 76, 79], [67, 71, 74, 76, 79], [65, 69, 72, 74, 77], [67, 71, 72, 74, 76, 79]];
-    const BAR = 7.2, BEAT = BAR / 8;
-    function piano(t, m, vel) {                               // 합성 피아노: 배음 (약간 어긋난 고음) + 두 줄 현의 미세한 맥놀이 + 해머 소리
-      const f0 = mtof(m), dur = Math.max(2.4, 7 - (m - 48) * 0.1), out = ctx.createGain(); out.gain.value = vel; out.connect(musicIn);
-      for (let n = 1; n <= 6; n++) {
-        const fn = f0 * n * Math.sqrt(1 + 0.00035 * n * n); if (fn > 7000) break;
-        const amp = 0.11 / Math.pow(n, 1.25) * (n > 2 ? 0.55 + vel * 0.6 : 1), dk = dur / (1 + (n - 1) * 0.55);
-        [-1.2, 1.2].forEach((det) => {
-          const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.value = fn; o.detune.value = det;
-          a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(amp, t + 0.005); a.gain.exponentialRampToValueAtTime(amp * 0.4, t + 0.3); a.gain.exponentialRampToValueAtTime(0.0001, t + dk);
-          o.connect(a); a.connect(out); o.start(t); o.stop(t + dk + 0.05);
-        });
-      }
-      const hs = ctx.createBufferSource(); hs.buffer = PINK; const hf = ctx.createBiquadFilter(); hf.type = 'bandpass'; hf.frequency.value = Math.min(4000, f0 * 3); hf.Q.value = 1;
-      const hg = ctx.createGain(); hg.gain.setValueAtTime(0.0001, t); hg.gain.linearRampToValueAtTime(0.025, t + 0.002); hg.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
-      hs.connect(hf); hf.connect(hg); hg.connect(out); hs.start(t, Math.random() * 4, 0.08);
-    }
-    function schedule() {
-      while (nextBar < ctx.currentTime + 1.5) {
-        const k = bar % 4, t = nextBar, lh = LH[k], hum2 = (v) => v * (0.85 + Math.random() * 0.3);
-        piano(t, lh[0], hum2(0.55));                          // 왼손: 낮은 음 → 펼친 화음
-        [1, 2, 3].forEach((j, i) => { if (Math.random() < 0.85) piano(t + BEAT * (1 + i * 1.1) + Math.random() * 0.05, lh[j], hum2(0.3)); });
-        if (bar % 8 !== 7) {                                  // 오른손: 드문드문 (8마디마다 한 번은 쉼)
-          let last = -1;
-          for (let beat = 2; beat < 8; beat++) {
-            if (Math.random() < 0.4) { let n; do { n = RH[k][Math.floor(Math.random() * RH[k].length)]; } while (n === last && RH[k].length > 1); last = n; piano(t + beat * BEAT + (Math.random() - 0.5) * 0.08, n, hum2(0.32)); }
-          }
-        }
-        nextBar += BAR; bar++;
-      }
-    }
     function room(key) {                                     // 방이 바뀌면: 그 방 스피커로 음악이 옮겨가고 울림·공기도 천천히 바뀜
       if (!ctx) return;
       const t = ctx.currentTime;
@@ -1138,15 +1113,18 @@
       if (v) {
         if (!ctx) init();
         ctx.resume();
-        if (!timer) { nextBar = ctx.currentTime + 0.4; timer = setInterval(schedule, 250); schedule(); }
+        clearTimeout(pauseT);
+        const p = song.play(); if (p && p.catch) p.catch(() => {});
         master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.85, ctx.currentTime, 0.8);
+        musicVol.gain.cancelScheduledValues(ctx.currentTime); musicVol.gain.setTargetAtTime(1, ctx.currentTime, 1.8);   // 음악은 몇 초에 걸쳐 천천히
       } else if (ctx) {
         master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
-        setTimeout(() => { if (!on) { clearInterval(timer); timer = null; ctx.suspend(); } }, 1200);
+        musicVol.gain.cancelScheduledValues(ctx.currentTime); musicVol.gain.setTargetAtTime(0, ctx.currentTime, 0.25);
+        pauseT = setTimeout(() => { if (!on) { song.pause(); ctx.suspend(); } }, 1200);
       }
     }
     function fadeOut(sec) { if (ctx && on) master.gain.setTargetAtTime(0, ctx.currentTime, sec / 3); }
-    document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; if (document.hidden) ctx.suspend(); else ctx.resume(); });
+    document.addEventListener('visibilitychange', () => { if (!ctx || !on) return; if (document.hidden) { song.pause(); ctx.suspend(); } else { ctx.resume(); song.play().catch(() => {}); } });
     return { setOn, isOn: () => on, room, listen, fadeOut };
   })();
   const soundBtn = $('snd');
