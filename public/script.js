@@ -1428,7 +1428,7 @@
   (function music() {
     if (!root.classList.contains('season-winter')) return;
     var SRC = 'audio/ditto-christmas.mp3', NAME = 'Ditto, Christmas orchestral arrangement by DOSTER';
-    var VOL = .2, IN = 6, OUT = 1.4;               // 볼륨(0~1), 들어오는/나가는 시간(초)
+    var VOL = .08, IN = 6, OUT = 1.4;              // 볼륨(0~1, 작게: 배경에 은은하게), 들어오는/나가는 시간(초)
     var b = doc.querySelector('#site-header .tune');   // 버튼은 index.html·apps.html 상단 메뉴에 있음 (메뉴와 같이 처음부터 보이게)
     if (!b) return;
     var a = null, ac = null, gain = null, on = false, credited = false, stopT = 0, fadeT = 0;
