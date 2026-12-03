@@ -16,7 +16,15 @@ npm run dev   # http://localhost:3000
 public/                    사이트 본체 — index.html, style.css, script.js, images/
 app/api/health/route.js    배포 헬스 체크
 next.config.mjs            `/` 를 public/index.html 로 연결
+hall-presence/server.js    3D 전시장 방문자 위치 중계 (WebSocket, 의존성 없음, PM2 앱 `hall-presence`, 127.0.0.1:3001)
 ```
+
+### 3D 전시장 방문자 (hall-presence)
+
+`public/gallery.html`에 들어온 방문자는 서로의 캐릭터를 본다. 각 브라우저가 자기 위치만
+`wss://dostervibes.kro.kr/hall-ws`로 보내면 Caddy가 `127.0.0.1:3001`의 `hall-presence`로 넘기고,
+서버는 그대로 다른 방문자에게 전달한다(저장 없음, 메모리만). 접속 허용 사이트는 이 서버와
+`doster-website.pages.dev`(도현의 Cloudflare Pages)뿐이다. 테스트: `node --test hall-presence/server.test.js`
 
 ## 자동 배포 흐름
 

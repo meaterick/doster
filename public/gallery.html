@@ -23,6 +23,15 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>
+    /* 🎄 겨울 시즌 (index.html 과 같은 기준): 12월 1일 ~ 1월 6일에만 로비에 Winter 방 통로가 열림.
+       미리보기: 주소 뒤에 ?season=on (강제로 켜기) / ?season=off (끄기) */
+    (function () {
+      var d = new Date(), m = d.getMonth(), on = m === 11 || (m === 0 && d.getDate() <= 6);
+      try { var q = new URLSearchParams(location.search).get('season'); if (q === 'on') on = true; if (q === 'off') on = false; } catch (e) {}
+      if (on) document.documentElement.classList.add('season-winter');
+    })();
+  </script>
   <!-- 3D 홀 프로그램(three.js)과 로비 첫 화면에 보이는 파일은 HTML 을 읽자마자 함께 받기 시작 (차례로 기다리지 않게) -->
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
   <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
@@ -62,6 +71,10 @@
     .vr { font: 500 .6875rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 8px 12px; border: 1px solid rgba(242,241,237,.4); border-radius: 999px; margin-right: 14px; transition: background .3s, border-color .3s; }
     .vr:hover, .vr:focus-visible { background: rgba(242,241,237,.14); border-color: #f2f1ed; }
     .top-r { display: flex; align-items: center; }
+    .ppl { display: inline-flex; align-items: center; gap: 7px; font: 500 .6875rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(242,241,237,.72); margin-right: 18px; }
+    .ppl[hidden] { display: none; }
+    .ppl i { width: 6px; height: 6px; border-radius: 50%; background: #7fd18b; box-shadow: 0 0 6px rgba(127,209,139,.8); }
+    @media (max-width: 700px) { .ppl { margin-right: 12px; } .ppl .l { display: none; } }
     .snd { display: inline-flex; align-items: center; gap: 8px; font: 500 .6875rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 8px 4px; margin-right: 18px; color: rgba(242,241,237,.72); transition: color .3s; }
     .snd:hover, .snd:focus-visible, .snd.is-on { color: #f2f1ed; }
     .snd .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 10px; }
@@ -153,7 +166,7 @@
     <div class="top">
       <a class="brand" href="index.html">DOSTER</a>
       <span class="room" id="room">Lobby</span>
-      <span class="top-r"><button type="button" class="vr" id="vr" hidden aria-label="View in VR">Enter VR</button><button type="button" class="snd" id="snd" aria-pressed="false" aria-label="Sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="l">Sound off</span></button><a class="exit" href="index.html#exhibition">Website ✕</a></span>
+      <span class="top-r"><span class="ppl" id="ppl" hidden aria-live="polite"><i aria-hidden="true"></i><span class="n">1</span><span class="l">&nbsp;in the hall</span></span><button type="button" class="vr" id="vr" hidden aria-label="View in VR">Enter VR</button><button type="button" class="snd" id="snd" aria-pressed="false" aria-label="Sound"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="l">Sound off</span></button><a class="exit" href="index.html#exhibition">Website ✕</a></span>
     </div>
     <div class="scrim" aria-hidden="true"></div>
     <section class="intro" id="hint" aria-label="How to visit">
@@ -241,9 +254,10 @@
   import { FontLoader } from 'three/addons/loaders/FontLoader.js';
   import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
   /* 전시 사진 목록 (index.html 의 사진·캡션에서 만든 것). 텍스처는 images/gallery/ 의 sRGB 사본 */
-  const WORKS = [{"room":"01 — People","tex":"images/gallery/people/photo01.webp?v=cfae80f0","ar":0.663,"cap":["Passing By","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo02.webp?v=ddddd995","ar":0.8001,"cap":["Looking for a Four-Leaf Clover","Canon QL17 G3","Vision3 500T","Seoul, 2025"]},{"room":"01 — People","tex":"images/gallery/people/photo03.webp?v=6c77f4ad","ar":0.8002,"cap":["Waiting","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo04.webp?v=f9f69998","ar":1.5083,"cap":["Photographing in Dongmyo","Nikon F4","Lomography 100","Seoul, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo05.webp?v=ed5e1667","ar":0.6723,"cap":["On the Tube","Nikon F4","Lomography 100","Busan, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo06.webp?v=d96dc4a0","ar":0.663,"cap":["Walking Along","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo01.webp?v=cefa90ef","ar":1.5083,"cap":["Out of Bed","Canon QL17 G3","Vision3 500T","Incheon, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo02.webp?v=06b88d2e","ar":0.6747,"cap":["In Passing","Nikon F4","Ektar 100","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo03.webp?v=e4ff54f6","ar":0.8157,"cap":["Afternoon by the Sea","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo04.webp?v=6e31003f","ar":0.8,"cap":["A Cozy Read","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo05.webp?v=c614e5ae","ar":0.663,"cap":["Order in the Streets","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo06.webp?v=841104dc","ar":1.5083,"cap":["The Throw","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo01.webp?v=9b74fcf5","ar":1.5083,"cap":["Serendipity","Canon QL17 G3","Vision3 250D","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo02.webp?v=53db20ea","ar":0.6633,"cap":["On the Grass","Nikon F4","Vision3 250D","Chungju, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo07.webp?v=88e097a7","ar":0.663,"cap":["Serendipity in a Flash","Kodak Ultra F9","Vision3 500T","2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo03.webp?v=2e5f1181","ar":1.2255,"cap":["A Seaside Escape","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo04.webp?v=96b5269a","ar":1.9621,"cap":["Half-Second Handheld Panorama","Mamiya RB67","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo05.webp?v=923e75e9","ar":1.5005,"cap":["Scooping Up the Sea","Canon QL17 G3","Gold 200","Danang, 2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo06.webp?v=3dc4fc6d","ar":0.8,"cap":["The Christmas Tree","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo01.webp?v=48b45591","ar":0.8157,"cap":["@Lee","Mamiya RB67","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo02.webp?v=3bc89866","ar":0.8597,"cap":["@inchan","Mamiya RB67","Gold 200","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo03.webp?v=0e8fa041","ar":0.663,"cap":["@hh3onn","Nikon F4","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo04.webp?v=653b6101","ar":0.6727,"cap":["Nam.1","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo05.webp?v=33609a34","ar":0.674,"cap":["Nam.2","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo06.webp?v=075f0b7d","ar":1.4881,"cap":["@Leee","Nikon F4","Vision3 500T","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo07.webp?v=8d859fe4","ar":0.677,"cap":["@Leeee","Nikon F4","Vision3 500T","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo01.webp?v=5d91cbfe","ar":1.3333,"cap":["Handheld Long-Exposure Legend Fireworks","Mamiya RB67","Portra 400","Busan, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo02.webp?v=7389d705","ar":0.8001,"cap":["Colors","Canon QL17 G3","Vision3 250D","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo03.webp?v=f2ae9ea8","ar":0.663,"cap":["At the Airport","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo04.webp?v=c50b4161","ar":0.8001,"cap":["Riding a Motorcycle...","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo05.webp?v=93f41d88","ar":0.6667,"cap":["A Memory of Her","Nikon Zf","2026"]}];
+  const WORKS = [{"room":"00 — Winter","tex":"images/gallery/winter/photo01.webp?v=d1bea4ed","ar":0.6712,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo02.webp?v=6b7f5c8a","ar":0.6805,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo04.webp?v=0f40cf01","ar":0.6662,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo03.webp?v=a9f47e6f","ar":0.678,"cap":["","Nikon F4","CineStill 800T","2026"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo05.webp?v=88086df1","ar":0.8,"cap":["Merry Christmas","Canon QL17 G3","CineStill 800T","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo06.webp?v=dda618f2","ar":0.7998,"cap":["Little Snowman","Canon QL17 G3","CineStill 800T","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo09.webp?v=32442bef","ar":1.5082,"cap":["Snow on the Bikes","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo08.webp?v=35451ba6","ar":0.6626,"cap":["Christmas Tree at Konkuk Univ. Station","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo11.webp?v=3a6fb20c","ar":0.6626,"cap":["Nam.3","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo12.webp?v=69751f70","ar":0.663,"cap":["Santa, Off Duty","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo10.webp?v=e2cfef3e","ar":1.5093,"cap":["Wine and Canapés","Nikon AF600","Aerocolor 100","2025"]},{"room":"00 — Winter","tex":"images/gallery/winter/photo13.webp?v=7c1f85bf","ar":1.5082,"cap":["Ho Ho Ho","Nikon AF600","Aerocolor 100","2025"]},{"room":"01 — People","tex":"images/gallery/people/photo01.webp?v=cfae80f0","ar":0.663,"cap":["Passing By","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo02.webp?v=ddddd995","ar":0.8001,"cap":["Looking for a Four-Leaf Clover","Canon QL17 G3","Vision3 500T","Seoul, 2025"]},{"room":"01 — People","tex":"images/gallery/people/photo03.webp?v=6c77f4ad","ar":0.8002,"cap":["Waiting","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo04.webp?v=f9f69998","ar":1.5083,"cap":["Photographing in Dongmyo","Nikon F4","Lomography 100","Seoul, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo05.webp?v=ed5e1667","ar":0.6723,"cap":["On the Tube","Nikon F4","Lomography 100","Busan, 2026"]},{"room":"01 — People","tex":"images/gallery/people/photo06.webp?v=d96dc4a0","ar":0.663,"cap":["Walking Along","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo01.webp?v=cefa90ef","ar":1.5083,"cap":["Out of Bed","Canon QL17 G3","Vision3 500T","Incheon, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo02.webp?v=06b88d2e","ar":0.6747,"cap":["In Passing","Nikon F4","Ektar 100","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo03.webp?v=e4ff54f6","ar":0.8157,"cap":["Afternoon by the Sea","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo04.webp?v=6e31003f","ar":0.8,"cap":["A Cozy Read","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo05.webp?v=c614e5ae","ar":0.663,"cap":["Order in the Streets","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"02 — Daily","tex":"images/gallery/daily/photo06.webp?v=841104dc","ar":1.5083,"cap":["The Throw","Nikon F4","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo01.webp?v=9b74fcf5","ar":1.5083,"cap":["Serendipity","Canon QL17 G3","Vision3 250D","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo02.webp?v=53db20ea","ar":0.6633,"cap":["On the Grass","Nikon F4","Vision3 250D","Chungju, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo07.webp?v=88e097a7","ar":0.663,"cap":["Serendipity in a Flash","Kodak Ultra F9","Vision3 500T","2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo03.webp?v=2e5f1181","ar":1.2255,"cap":["A Seaside Escape","Mamiya RB67","CineStill 400D","Busan, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo04.webp?v=96b5269a","ar":1.9621,"cap":["Half-Second Handheld Panorama","Mamiya RB67","CineStill 800T","Seoul, 2026"]},{"room":"03 — Film","tex":"images/gallery/film/photo05.webp?v=923e75e9","ar":1.5005,"cap":["Scooping Up the Sea","Canon QL17 G3","Gold 200","Danang, 2025"]},{"room":"03 — Film","tex":"images/gallery/film/photo06.webp?v=3dc4fc6d","ar":0.8,"cap":["The Christmas Tree","Canon QL17 G3","CineStill 800T","Seoul, 2025"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo01.webp?v=48b45591","ar":0.8157,"cap":["@Lee","Mamiya RB67","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo02.webp?v=3bc89866","ar":0.8597,"cap":["@inchan","Mamiya RB67","Gold 200","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo03.webp?v=0e8fa041","ar":0.663,"cap":["@hh3onn","Nikon F4","Portra 160","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo04.webp?v=653b6101","ar":0.6727,"cap":["Nam.1","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo05.webp?v=33609a34","ar":0.674,"cap":["Nam.2","Nikon F4","Ektar 100","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo06.webp?v=075f0b7d","ar":1.4881,"cap":["@Leee","Nikon F4","Vision3 500T","2026"]},{"room":"04 — Portrait","tex":"images/gallery/portrait/photo07.webp?v=8d859fe4","ar":0.677,"cap":["@Leeee","Nikon F4","Vision3 500T","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo01.webp?v=5d91cbfe","ar":1.3333,"cap":["Handheld Long-Exposure Legend Fireworks","Mamiya RB67","Portra 400","Busan, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo02.webp?v=7389d705","ar":0.8001,"cap":["Colors","Canon QL17 G3","Vision3 250D","2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo03.webp?v=f2ae9ea8","ar":0.663,"cap":["At the Airport","Canon QL17 G3","Ektar 100","Singapore, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo04.webp?v=c50b4161","ar":0.8001,"cap":["Riding a Motorcycle...","Canon QL17 G3","Double X","Seoul, 2026"]},{"room":"05 — Experimental","tex":"images/gallery/experimental/photo05.webp?v=93f41d88","ar":0.6667,"cap":["A Memory of Her","Nikon Zf","2026"]}];
   const ROOM_TEXT = {"people": "Strangers who looked back. Friends who didn't notice. Every face carries a weather of its own.", "daily": "Nothing happens here — a hotel bed, a beach at dusk, a page turned, a throw across the grass. That is exactly why I keep them.", "film": "Thirty-six frames. No preview. Film taught me to wait for a moment instead of chasing it.", "portrait": "A portrait is an agreement: you let me look, and I try to see.", "experimental": "Long exposures, shutters left open on purpose — letting the light draw its own lines."};
 
   const $ = (id) => document.getElementById(id);
@@ -276,7 +290,7 @@
   const basic = (o) => new THREE.MeshBasicMaterial({ toneMapped: false, ...o });
   /* 질감 텍스처 (직접 만든 이음매 없는 타일): 같은 이미지는 GPU 에 한 번만 올림 */
   const TEXURL = {   /* 실제 스캔 재질 (도현이 고른 Megascans 2K → 웹용 1K) + 직접 만든 천장·종이 질감 */
-    wall: 'images/gallery/tex/wall.webp?v=c10c9b27', wall_n: 'images/gallery/tex/wall_n.webp?v=3d740075', concfloor: 'images/gallery/tex/concfloor.webp?v=cf5f2815', concfloor_r: 'images/gallery/tex/concfloor_r.webp?v=41535ac8', marble: 'images/gallery/tex/marble.webp?v=739ee886', marble_n: 'images/gallery/tex/marble_n.webp?v=d1157f31', marble_r: 'images/gallery/tex/marble_r.webp?v=55ecb485', woodfloor: 'images/gallery/tex/woodfloor.webp?v=42a571b6', woodfloor_n: 'images/gallery/tex/woodfloor_n.webp?v=73388908', woodfloor_r: 'images/gallery/tex/woodfloor_r.webp?v=0839af8e', parquet: 'images/gallery/tex/parquet.webp?v=106e5436', parquet_n: 'images/gallery/tex/parquet_n.webp?v=2f8c4d0c', parquet_r: 'images/gallery/tex/parquet_r.webp?v=964e252f', carpet: 'images/gallery/tex/carpet.webp?v=44b19c2e', carpet_n: 'images/gallery/tex/carpet_n.webp?v=952983be', wool_n: 'images/gallery/tex/wool_n.webp?v=80f1cc16', leather: 'images/gallery/tex/leather.webp?v=d881df95', leather_n: 'images/gallery/tex/leather_n.webp?v=225f93d5', leather_r: 'images/gallery/tex/leather_r.webp?v=d28b7b54', linen: 'images/gallery/tex/linen.webp?v=11a98b52', linen_n: 'images/gallery/tex/linen_n.webp?v=aef9baf1', paintwood: 'images/gallery/tex/paintwood.webp?v=e7cfef8f', plaster: 'images/gallery/tex/plaster.webp?v=1a6347b0', paper: 'images/gallery/tex/paper.webp?v=07ff47dc', print: 'images/gallery/tex/print.webp?v=54b4e74c'
+    wall: 'images/gallery/tex/wall.webp?v=c10c9b27', wall_n: 'images/gallery/tex/wall_n.webp?v=3d740075', concfloor: 'images/gallery/tex/concfloor.webp?v=cf5f2815', concfloor_r: 'images/gallery/tex/concfloor_r.webp?v=41535ac8', marble: 'images/gallery/tex/marble.webp?v=739ee886', marble_n: 'images/gallery/tex/marble_n.webp?v=d1157f31', marble_r: 'images/gallery/tex/marble_r.webp?v=55ecb485', woodfloor: 'images/gallery/tex/woodfloor.webp?v=42a571b6', woodfloor_n: 'images/gallery/tex/woodfloor_n.webp?v=73388908', woodfloor_r: 'images/gallery/tex/woodfloor_r.webp?v=0839af8e', parquet: 'images/gallery/tex/parquet.webp?v=106e5436', parquet_n: 'images/gallery/tex/parquet_n.webp?v=2f8c4d0c', parquet_r: 'images/gallery/tex/parquet_r.webp?v=964e252f', carpet: 'images/gallery/tex/carpet.webp?v=44b19c2e', carpet_n: 'images/gallery/tex/carpet_n.webp?v=952983be', wool_n: 'images/gallery/tex/wool_n.webp?v=80f1cc16', leather: 'images/gallery/tex/leather.webp?v=d881df95', leather_n: 'images/gallery/tex/leather_n.webp?v=225f93d5', leather_r: 'images/gallery/tex/leather_r.webp?v=d28b7b54', linen: 'images/gallery/tex/linen.webp?v=11a98b52', linen_n: 'images/gallery/tex/linen_n.webp?v=aef9baf1', paintwood: 'images/gallery/tex/paintwood.webp?v=e7cfef8f', plaster: 'images/gallery/tex/plaster.webp?v=1a6347b0', paper: 'images/gallery/tex/paper.webp?v=07ff47dc', print: 'images/gallery/tex/print.webp?v=54b4e74c', spruce: 'images/gallery/tex/spruce.webp?v=bec2795f', snowflake: 'images/gallery/tex/snowflake.webp?v=382448d9', wreath: 'images/gallery/tex/wreath.webp?v=de8f673e'
   };
   const texBase = {}, ANISO = Math.min(touch ? 4 : 8, renderer.capabilities.getMaxAnisotropy());   // 폰은 가볍게
 
@@ -495,6 +509,23 @@
   const lobby = rooms[0];
   lobby.doors.S = { to: 'site', x: lobby.cx - 2.6, z: lobby.cz + HALF };     // 처음 방 뒤쪽: 웹사이트로 나가는 문
 
+  /* ---------- 🎄 겨울 시즌: 로비 남쪽 벽(출구 문 왼쪽)에 새 통로 → 00 Winter 방 (고리 밖으로 뻗은 방) ----------
+     통로 6.4m 를 지나면 22m × 22m, 천장 15.5m 의 따뜻한 흰 방. 가운데 12.6m 크리스마스 트리 */
+  const SEASON = document.documentElement.classList.contains('season-winter');
+  const WI = N_ROOMS;                                       // Winter 방 번호 (고리 순서 계산에는 들어가지 않음)
+  const WINTER = SEASON ? (() => {
+    const door = { x: lobby.cx - 5.8, z: lobby.cz + HALF };
+    const CL = 6.4, CW = 3.4, CH = 3.6, half = 11, z0 = door.z + CL;
+    return { key: 'winter', label: '00 — Winter', i: WI, door, CL, CW, CH, half, z0, cx: door.x, cz: z0 + half, h: 15.5, works: WORKS.filter((w) => w.room === '00 — Winter'), theme: { wall: 0xf3eee5 } };
+  })() : null;
+  if (WINTER) lobby.extraDoors = [{ side: 'S', x: WINTER.door.x, z: WINTER.door.z, to: WI }];
+  const doorsOn = (r, side) => [r.doors[side]].filter(Boolean).concat((r.extraDoors || []).filter((d) => d.side === side));
+  function inWinter(x, z, m) {                              // 방 또는 통로 안
+    const W = WINTER; if (!W) return false;
+    return (Math.abs(x - W.cx) <= W.half + m && z >= W.z0 - m && z <= W.z0 + 2 * W.half + m) ||
+      (Math.abs(x - W.door.x) <= W.CW / 2 + m && z > W.door.z && z <= W.z0 + m);
+  }
+
   /* ---------- 방 짓기 ---------- */
   const obstacles = [];                                     // 걸을 때 피해 가는 것 (소파·칸막이)
   const segs = [];                                          // 자유 이동(WASD)용 충돌 선: 벽·가벽·펜스·소파 둘레 (위에서 본 2D)
@@ -538,11 +569,15 @@
     SIDES.forEach((side) => {
       const L = lineOf(r, side), ax = isX(side), [nx, nz] = NORMAL[side], a0 = (ax ? r.cx : r.cz) - HALF, a1 = a0 + SIDE;
       const P = (t, out) => (ax ? [t, L - nz * out] : [L - nx * out, t]);
-      const d = r.doors[side];
-      if (!d || d.to === 'site') { seg(...P(a0, 0), ...P(a1, 0)); return; }
-      const c = ax ? d.x : d.z, g0 = c - DOOR_W / 2, g1 = c + DOOR_W / 2;
-      seg(...P(a0, 0), ...P(g0, 0)); seg(...P(g1, 0), ...P(a1, 0));
-      seg(...P(g0, 0), ...P(g0, WALL_T)); seg(...P(g1, 0), ...P(g1, WALL_T));
+      const open = doorsOn(r, side).filter((d) => d.to !== 'site').map((d) => (ax ? d.x : d.z)).sort((a, b) => a - b);
+      let at = a0;
+      open.forEach((c) => {
+        const g0 = c - DOOR_W / 2, g1 = c + DOOR_W / 2;
+        seg(...P(at, 0), ...P(g0, 0));
+        seg(...P(g0, 0), ...P(g0, WALL_T)); seg(...P(g1, 0), ...P(g1, WALL_T));
+        at = g1;
+      });
+      seg(...P(at, 0), ...P(a1, 0));
     });
   }
   function buildRoom(r) {
@@ -550,13 +585,16 @@
     const th = r.theme, wallMat = plasterMat(th.wall);
     SIDES.forEach((side) => {
       const c0 = (isX(side) ? r.cx : r.cz) - HALF - WALL_T, c1 = c0 + SIDE + WALL_T * 2;
-      const d = r.doors[side];
-      if (!d) { wallRun(r, side, c0, c1, wallMat, 0, r.h); wallShade(r, side, c0 + WALL_T, c1 - WALL_T, r.h); return; }
-      const c = isX(side) ? d.x : d.z;
-      wallRun(r, side, c0, c - DOOR_W / 2, wallMat, 0, r.h); wallRun(r, side, c + DOOR_W / 2, c1, wallMat, 0, r.h);
-      wallRun(r, side, c - DOOR_W / 2, c + DOOR_W / 2, wallMat, DOOR_H, r.h);
-      wallShade(r, side, c0 + WALL_T, c - DOOR_W / 2, r.h); wallShade(r, side, c + DOOR_W / 2, c1 - WALL_T, r.h);
-      wallShade(r, side, c - DOOR_W / 2, c + DOOR_W / 2, r.h, true);          // 문 위(인방)도 천장 쪽 그늘을 이어서: 문 위만 밝아 보이지 않게
+      const gaps = doorsOn(r, side).map((d) => (isX(side) ? d.x : d.z)).sort((a, b) => a - b);   // 한 벽에 문이 둘일 수도 (로비 남쪽: 출구 + 겨울 통로)
+      let at = c0;
+      gaps.forEach((c) => {
+        wallRun(r, side, at, c - DOOR_W / 2, wallMat, 0, r.h);
+        wallRun(r, side, c - DOOR_W / 2, c + DOOR_W / 2, wallMat, DOOR_H, r.h);
+        wallShade(r, side, at === c0 ? c0 + WALL_T : at, c - DOOR_W / 2, r.h);
+        wallShade(r, side, c - DOOR_W / 2, c + DOOR_W / 2, r.h, true);        // 문 위(인방)도 천장 쪽 그늘을 이어서: 문 위만 밝아 보이지 않게
+        at = c + DOOR_W / 2;
+      });
+      wallRun(r, side, at, c1, wallMat, 0, r.h); wallShade(r, side, at === c0 ? c0 + WALL_T : at, c1 - WALL_T, r.h);
     });
     plane(SIDE, SIDE, floorMat(th), r.cx, 0, r.cz, 0, -Math.PI / 2);
     plane(SIDE, SIDE, matte(th.ceil, { map: tex('plaster', SIDE / 2, SIDE / 2, true) }), r.cx, r.h, r.cz, 0, Math.PI / 2);
@@ -834,7 +872,7 @@
   const FENCE_D = 0.6, FENCE_H = 0.26, posts = [];
   function fence(W, lo, hi) {
     const [nx, nz] = W.n, line = W.line + (W.axis === 'x' ? nz : nx) * FENCE_D;
-    const lim0 = (W.axis === 'x' ? W.r.cx : W.r.cz) - HALF + 0.35, lim1 = lim0 + SIDE - 0.7;
+    const RH = W.r.half || HALF, lim0 = (W.axis === 'x' ? W.r.cx : W.r.cz) - RH + 0.35, lim1 = lim0 + 2 * RH - 0.7;
     if (W.r === film && W.line === part.z - WALL_T / 2) { lo = Math.max(lo, part.x0 + 0.05); hi = Math.min(hi, part.x1 - 0.05); }
     lo = Math.max(lo, lim0); hi = Math.min(hi, lim1);
     const len = hi - lo, n = Math.max(2, Math.ceil(len / 1.7) + 1), mid = (lo + hi) / 2;
@@ -889,7 +927,7 @@
       const words = (w.cap[0] || '').split(' '); let line = '', y = 72, n = 0;
       words.forEach((wd) => { const t = line ? line + ' ' + wd : wd; if (g.measureText(t).width > 450 && line && n < 1) { g.fillText(line, 30, y); y += 48; line = wd; n++; } else line = t; });
       g.fillText(line, 30, y);
-      g.fillStyle = '#6f6c66'; g.font = '24px ui-monospace, "SF Mono", Menlo, monospace'; w.cap.slice(1).forEach((s, i) => g.fillText(s, 30, 186 + i * 32));
+      g.fillStyle = '#6f6c66'; g.font = '24px ui-monospace, "SF Mono", Menlo, monospace'; w.cap.slice(1).forEach((s, i) => g.fillText(s, 30, (w.cap[0] ? 186 : 64) + i * 32));   // 제목 없는 사진은 위에서부터
     });
   }
   function bendG(half, h, R, Rc, segs) {                   // 원통 안쪽 면 (중심 = 앞쪽 Rc 지점), half = 반각
@@ -961,7 +999,7 @@
       const ox = W.axis === 'x' ? off : 0, oz = W.axis === 'x' ? 0 : off;
       [x, z] = at(0.008);
       plane((sz.lamps === 1 ? fw + 1.9 : fw / sz.lamps + 2.2), hp, basic({ map: poolTex(frac), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: dark ? 0.85 : 1 }), x + ox, bottom + hp / 2, z + oz, ry);
-      [x, z] = at(1.6); lampAt(x + ox, r.h, z + oz, new THREE.Vector3(p.x + ox, cy + 0.1, p.z + oz));
+      [x, z] = at(1.6); if (W.lamp !== false) lampAt(x + ox, r.h, z + oz, new THREE.Vector3(p.x + ox, cy + 0.1, p.z + oz));   // Winter 방은 천장이 너무 높아 레일 조명 없이 빛만
     }
     [x, z] = at(0.8); flat(Math.max(2.0, fw * 0.9), 1.4, basic({ map: floorGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), x, 0.004, z, ry);
     const plaque = plaqueTex(w);
@@ -978,7 +1016,492 @@
     posts.forEach(([x, z], k) => inst.setMatrixAt(k, m4.makeTranslation(x, FENCE_H / 2, z)));
     scene.add(inst);
   }
-  const photoMeshes = frames.map((f) => f.photo);
+
+  /* ---------- 🎄 00 Winter: 통로 + 따뜻하고 밝은 흰 방 + 아주 큰 크리스마스 트리 ----------
+     전구는 셰이더 점(Points) 하나로 모두 그림 (트리·통로·화환 전부 한 번에), 장식 공은 InstancedMesh 하나 */
+  const winterGroup = new THREE.Group();                    // 방 가리기 묶음 (roomGroups[WI])
+  let bulbMat = null;
+  if (WINTER) {
+    const W = WINTER, k0 = scene.children.length, dx = W.door.x, zA = W.door.z + WALL_T, z0 = W.z0, half = W.half;
+    const x0 = W.cx - half, x1 = W.cx + half, z1 = z0 + 2 * half, H = W.h, cx = W.cx, cz = W.cz;
+    texRank = 1;
+    const wWall = plasterMat(0xf5f0e7), warmCol = 0xfff1d8;
+    const LP = [], LC = [], LS = [];                         // 전구: 위치 · 색 · (크기, 깜빡임 씨앗)
+    const OM = [], OC = [];                                  // 장식 공: 행렬 · 색
+    const GOLD = [1.0, 0.7, 0.33], WARMW = [1.0, 0.88, 0.66], ICE = [0.5, 0.7, 1.0];
+    const bulb = (x, y, z, size, col) => {
+      const c = col || (() => { const u = Math.random(); return u < 0.8 ? GOLD : u < 0.93 ? WARMW : ICE; })();
+      const b = 0.8 + Math.random() * 0.35;
+      LP.push(x, y, z); LC.push(c[0] * b, c[1] * b, c[2] * b); LS.push(size * (0.75 + Math.random() * 0.5), Math.random());
+    };
+    const ORN = [0xc9a050, 0xc9a050, 0xc9a050, 0xe3cfa1, 0xe3cfa1, 0xd2d4d8, 0xd2d4d8, 0xf2ece0];
+    const m4 = new THREE.Matrix4(), qI = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3();
+    const OP = [];                                           // 장식 자리 [x, y, z, 반지름]: 모델이 오면 진짜 장식 공·사탕지팡이로 바뀜
+    const PAT = 'bdbrcbRdbrbc';                              // 장식 순서: b 공 · d 물방울 · r 줄무늬 · c 사탕지팡이 · R 리본 공
+    const orn = (x, y, z, r, col) => { OP.push([x, y, z, r]); OM.push(m4.compose(v3.set(x, y, z), qI, s3.setScalar(r)).clone()); OC.push(new THREE.Color(col ?? ORN[Math.floor(Math.random() * ORN.length)])); };
+
+    /* 통로 */
+    const CW = W.CW, CH = W.CH, cMid = (W.door.z + z0) / 2, cLen = z0 - W.door.z;
+    plane(CW, cLen, surf(0xfffaf3, { map: tex('woodfloor', CW / 2, cLen / 2, true), normalMap: tex('woodfloor_n', CW / 2, cLen / 2), normalScale: NS(0.6), roughnessMap: tex('woodfloor_r', CW / 2, cLen / 2), roughness: 1, envMapIntensity: 0.5 }), dx, 0.003, cMid, 0, -Math.PI / 2);
+    // 천장: 방 쪽 끝이 문 위 벽(인방) 밑면과 같은 높이에 겹쳐 깜빡였음 → 1cm 아래로 내려 인방 밑면까지 밝은 천장으로 덮음
+    plane(CW, cLen, matte(0xf2ece2, { map: tex('plaster', CW / 2, cLen / 2, true), emissive: 0x8f877a }), dx, CH - 0.01, cMid, 0, Math.PI / 2);
+    const sideLen = z0 - WALL_T - zA;
+    [-1, 1].forEach((s) => {
+      box(WALL_T, CH, sideLen, wWall, dx + s * (CW / 2 + WALL_T / 2), CH / 2, zA + sideLen / 2, 0, true);
+      plane(sideLen, 0.5, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.7 }), dx + s * (CW / 2 - 0.004), 0.25, zA + sideLen / 2, rotFor(-s, 0));
+      // 천장 모서리를 따라 늘어진 솔가지 장식 + 전구
+      const pts = [];
+      for (let k = 0; k <= 48; k++) { const t = k / 48, z = zA + 0.15 + (z0 - zA - 0.3) * t; pts.push(new THREE.Vector3(dx + s * (CW / 2 - 0.12), CH - 0.14 - 0.12 * Math.abs(Math.sin(Math.PI * 4 * t)), z)); }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      add(new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.065, 8, false), matte(0x2c4a34, { emissive: 0x3a2a10 })));
+      for (let k = 0; k < 90; k++) { const p = curve.getPointAt(k / 89); bulb(p.x + (Math.random() - 0.5) * 0.1, p.y + (Math.random() - 0.5) * 0.1, p.z + (Math.random() - 0.5) * 0.08, 0.07, k % 9 === 4 ? ICE : null); }
+    });
+    box(0.12, 0.03, cLen - 0.6, basic({ color: warmCol }), dx, CH - 0.015, cMid);             // 천장 가운데 긴 조명
+    seg(dx - CW / 2, zA, dx - CW / 2, z0); seg(dx + CW / 2, zA, dx + CW / 2, z0);
+    seg(dx - CW / 2, zA, dx - DOOR_W / 2, zA); seg(dx + DOOR_W / 2, zA, dx + CW / 2, zA);
+
+    /* 방: 벽 · 바닥(따뜻한 흰 대리석) · 높은 천장 */
+    const R2 = half;                                         // 대리석 스캔 한 장 = 2m
+    plane(2 * half, 2 * half, surf(0xfff8ee, { map: tex('marble', R2, R2, true), normalMap: tex('marble_n', R2), normalScale: NS(0.45), roughnessMap: tex('marble_r', R2), roughness: 1, envMapIntensity: 0.8 }), cx, 0, cz, 0, -Math.PI / 2);
+    plane(2 * half, 2 * half, matte(0xf3eee6, { map: tex('plaster', half, half, true), emissive: 0xb5ab9b }), cx, H, cz, 0, Math.PI / 2);   // 천장도 밝게 (위를 보는 빛이 없어서 직접 밝힘)
+    const nL = dx - CW / 2 - (x0 - WALL_T), nR = x1 + WALL_T - (dx + CW / 2);
+    box(nL, H, WALL_T, wWall, x0 - WALL_T + nL / 2, H / 2, z0 - WALL_T / 2, 0, true);
+    box(nR, H, WALL_T, wWall, dx + CW / 2 + nR / 2, H / 2, z0 - WALL_T / 2, 0, true);
+    box(CW, H - CH, WALL_T, wWall, dx, CH + (H - CH) / 2, z0 - WALL_T / 2, 0, true);
+    box(2 * half + 2 * WALL_T, H, WALL_T, wWall, cx, H / 2, z1 + WALL_T / 2, 0, true);
+    box(WALL_T, H, 2 * half, wWall, x0 - WALL_T / 2, H / 2, cz, 0, true);
+    box(WALL_T, H, 2 * half, wWall, x1 + WALL_T / 2, H / 2, cz, 0, true);
+    seg(x0, z0, dx - CW / 2, z0); seg(dx + CW / 2, z0, x1, z0); seg(x1, z0, x1, z1); seg(x1, z1, x0, z1); seg(x0, z1, x0, z0);
+    // 벽마다: 아래 그늘 · 위 그늘 · 천장 아래 간접조명 줄 · 위에서 씻어 내리는 따뜻한 빛
+    const washM = basic({ map: washTex(0.1, 0.94), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.75 });
+    const gapL = dx - CW / 2, gapR = dx + CW / 2;             // 북쪽 벽의 통로 구멍
+    [[0, 1, x0, x1, z0], [0, -1, x0, x1, z1], [1, 0, z0, z1, x0], [-1, 0, z0, z1, x1]].forEach(([nx, nz, a, b, line]) => {
+      const len = b - a, mid = (a + b) / 2, ry = rotFor(nx, nz), north = nz === 1;
+      (north ? [[a, gapL], [gapR, b]] : [[a, b]]).forEach(([sa, sb]) => {   // 아래 그늘·걸레받이 줄·바닥 그늘은 통로 앞에서 끊음
+        const sl = sb - sa, sm = (sa + sb) / 2, px = nx ? line + nx * 0.004 : sm, pz = nx ? sm : line + nz * 0.004;
+        plane(sl, 0.55, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.55 }), px, 0.275, pz, ry);
+        plane(sl, 0.018, basic({ color: 0x1a1816 }), nx ? line + nx * 0.003 : sm, 0.009, nx ? sm : line + nz * 0.003, ry);
+        flat(nx ? 0.7 : sl, nx ? sl : 0.7, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.25 }), nx ? line + nx * 0.35 : sm, 0.003, nx ? sm : line + nz * 0.35, 0);
+      });
+      const px = nx ? line + nx * 0.004 : mid, pz = nx ? mid : line + nz * 0.004;
+      plane(len, 0.9, basic({ map: fadeUp, transparent: true, depthWrite: false, opacity: 0.35 }), px, H - 0.45, pz, ry).rotation.z = Math.PI;
+      if (north) {                                         // 씻어 내리는 빛도 통로 구멍만 빼고 (ㄷ자 판, 무늬는 벽 전체 기준 그대로)
+        const L = -len / 2, R = len / 2, B = -H / 2, T = H / 2, gl = gapL - mid, gr = gapR - mid, gt = CH - H / 2, V = (x, y) => new THREE.Vector2(x, y);
+        const geo = new THREE.ShapeGeometry(new THREE.Shape([V(L, B), V(gl, B), V(gl, gt), V(gr, gt), V(gr, B), V(R, B), V(R, T), V(L, T)]));
+        const pp = geo.attributes.position, uv = geo.attributes.uv;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (pp.getX(i) - L) / len, (pp.getY(i) - B) / H);
+        const m = new THREE.Mesh(geo, washM); m.position.set(mid, H / 2, line + 0.008); m.rotation.y = ry; add(m);
+      } else plane(len, H, washM, nx ? line + nx * 0.008 : mid, H / 2, nx ? mid : line + nz * 0.008, ry);
+      box(nx ? 0.05 : len - 0.2, 0.04, nx ? len - 0.2 : 0.05, basic({ color: warmCol }), nx ? line + nx * 0.06 : mid, H - 0.7, nx ? mid : line + nz * 0.06);
+    });
+    // 천장 매입등 (트리 꼭대기 주변은 비움)
+    const dl = new THREE.CircleGeometry(0.2, 20), dlM = basic({ color: 0xfff3dc });
+    [-8, -4, 4, 8].forEach((ox) => [-8, -4, 4, 8].forEach((oz) => {
+      if (Math.abs(ox) < 5 && Math.abs(oz) < 5) return;
+      const m = new THREE.Mesh(dl, dlM); m.position.set(cx + ox, H - 0.01, cz + oz); m.rotation.x = Math.PI / 2; add(m);
+    }));
+    flat(17, 17, basic({ map: floorGlow, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 1 }), cx, 0.004, cz, 0);   // 트리 불빛이 바닥에 번짐
+
+    /* 크리스마스 트리: 도현이 준 가문비 모델(christmastree_fbx)의 가지 사진을 실제 크기 가지(카드)로 수천 장 층층이 붙임.
+       층마다 줄기에서 가지가 빙 둘러 뻗고 끝으로 갈수록 살짝 처짐. 가지 사이 깊은 곳은 어두운 원뿔이 채움.
+       전구는 가지 위에, 장식은 가지 끝 아래에 걸어서 공중에 뜨지 않음 */
+    const TREE = { h: 13.6, r: 5.0 };                        // r: 맨 아래 가지 끝까지
+    const tipR = (y) => TREE.r * Math.pow(Math.max(0, 1 - y / TREE.h), 0.93);   // 가지 끝이 닿는 겉모양
+    const coreR = (y) => 0.46 * tipR(y);
+    // 안쪽 원뿔: 짙은 바늘잎 결 (가지 사이로 보이는 그늘)
+    const needleTex = canvasTex(512, 512, (g, w, h) => {
+      g.fillStyle = '#0c1d12'; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2600; i++) { const x = Math.random() * w, y = Math.random() * h, l = 8 + Math.random() * 18, a = Math.PI / 2 + (Math.random() - 0.5) * 1.2;
+        g.strokeStyle = `rgba(${30 + Math.random() * 30},${60 + Math.random() * 40},${36 + Math.random() * 24},.5)`; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    }, { repeat: true });
+    needleTex.anisotropy = 1;
+    {
+      const geos = [], y0 = 0.3, span = TREE.h - 1.0 - y0, tiers = 12;
+      for (let k = 0; k < tiers; k++) {
+        const f0 = k / tiers, f1 = Math.min(1, f0 + 1.6 / tiers), h = span * (f1 - f0), ya = y0 + span * f0, yb = y0 + span * f1;
+        const g = new THREE.CylinderGeometry(f1 >= 1 ? 0 : coreR(yb) * 0.9, coreR(ya) * 1.04, h, 40, 1, true), uv = g.attributes.uv, rep = Math.max(1, Math.round((coreR(ya) * 2 * Math.PI) / 2.2));
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rep, uv.getY(i) * (h / 2.2));
+        g.translate(cx, ya + h / 2, cz); geos.push(g);
+      }
+      add(new THREE.Mesh(mergeGeometries(geos), new THREE.MeshLambertMaterial({ color: 0xc8d2c4, map: needleTex, emissive: 0x100b04, side: THREE.DoubleSide })));
+    }
+    // 가지 카드: 사진 속 가지(줄기가 아래 가운데, 끝이 위)를 줄기 방향 d 로 눕힘. 가운데 줄기는 볼록, 양옆은 처지고(V), 끝은 아래로 휨
+    const spruceTex = tex('spruce', 1, 1, true); spruceTex.wrapS = spruceTex.wrapT = THREE.ClampToEdgeWrapping; spruceTex.anisotropy = 1;   // 잎은 비스듬히 봐도 흐림 차이가 안 보이고, 여러 겹이라 이 계산이 비쌈
+    const FP = [], FU = [], FC = [], FI = [[], [], [], [], [], [], [], []], TIPS = [];   // FI: 바깥 가지(끝)부터 그리게 층별로 모음 → 가려진 안쪽 잎은 깊이 검사에서 일찍 걸러짐
+    const SU0 = 0.48, ASP = 768 / 991, V0 = 0.025, FOLD = 0.32, CURL = 0.1;
+    function card(ox, oy, oz, d, len, roll, shade, nrm, bulbP, layer = 0) {
+      let sx = d[2], sz = -d[0]; const sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl;     // 옆 (수평)
+      let ux = d[1] * sz, uy = d[2] * sx - d[0] * sz, uz = -d[1] * sx;                     // 위 = d × 옆
+      const cr = Math.cos(roll), sr = Math.sin(roll);
+      const s = [sx * cr + ux * sr, sz * 0 + uy * sr, sz * cr + uz * sr], u = [ux * cr - sx * sr, uy * cr, uz * cr - sz * sr];
+      const ny = nrm[1], k = shade * 1.05, wid = len * ASP, b = FP.length / 3;
+      const tint = [k * 0.76 * (0.418 + 0.282 * ny) * (0.94 + Math.random() * 0.1), k * 0.82 * (0.4 + 0.264 * ny) * (0.95 + Math.random() * 0.08), k * 0.71 * (0.363 + 0.227 * ny) * (0.92 + Math.random() * 0.1)];   // 조명(천장 쪽 하늘빛 + 바닥 반사 + 은은한 전체 빛)을 미리 계산해 색에 넣음
+      const at = (tu, v, lift) => { const x = (tu - SU0) * wid, h = -CURL * len * v * v - FOLD * Math.abs(x) + lift;
+        return [ox + d[0] * v * len + s[0] * x + u[0] * h, oy + d[1] * v * len + s[1] * x + u[1] * h, oz + d[2] * v * len + s[2] * x + u[2] * h]; };
+      for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+        const tu = [0, SU0, 1][i], v = j / 2, p = at(tu, v, 0);
+        FP.push(p[0], p[1], p[2]); FU.push(tu, V0 + v * (1 - V0)); FC.push(tint[0], tint[1], tint[2]);
+      }
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const a = b + j * 3 + i; FI[layer].push(a, a + 1, a + 4, a, a + 4, a + 3); }
+      if (Math.random() < bulbP) { const p = at(SU0 + (Math.random() - 0.5) * 0.6, 0.3 + Math.random() * 0.55, 0.05); treeBulb(p[0], p[1], p[2]); }
+      return at;
+    }
+    const treeBulb = (x, y, z, dim) => bulb(x, y, z, dim ? 0.06 : 0.11, (Math.random() < 0.62 ? WARMW : GOLD).map((v) => v * (dim || 1)));
+    const nv = (x, y, z) => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
+    let kW = 0;
+    for (let yb = 1.05; yb < TREE.h - 0.6; yb += 0.3 + Math.random() * 0.06, kW++) {
+      const Rt = tipR(yb - 0.12 * tipR(yb)), rc = coreR(yb) * 0.95, n = Math.max(5, Math.round((2 * Math.PI * Rt) / 0.6));   // 가지 끝 사이 0.6m
+      const cl0 = Math.min(1.1, Math.max(0.5, 0.42 + 0.14 * Rt)), drop = 0.16 * Rt + 0.05;
+      for (let i = 0; i < n; i++) {
+        const a = ((i + (kW % 2) * 0.5 + (Math.random() - 0.5) * 0.45) / n) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+        const L = Rt * (0.93 + Math.random() * 0.1), span = Math.max(0.05, L - rc), yl = yb + (Math.random() - 0.5) * 0.14, dl = drop * (0.8 + Math.random() * 0.4);   // 가지마다 높이·처짐이 조금씩 달라 층이 줄무늬로 안 보이게
+        const prof = (t) => [rc + span * t, yl - dl * Math.pow(Math.max(0, t), 1.6)];
+        let t1 = 1;
+        for (let c = 0; c < 8; c++) {
+          const cl = cl0 * (0.88 + Math.random() * 0.24), dt = (cl * 0.9) / span, t0 = t1 - dt;
+          const [r0, y0] = prof(t0), [r1, y1] = prof(t1), yaw = (Math.random() - 0.5) * (c ? 0.5 : 0.25);
+          const dx0 = r1 - r0, cy = Math.cos(yaw), sy = Math.sin(yaw), d = nv(dx0 * (ca * cy - sa * sy), y1 - y0, dx0 * (sa * cy + ca * sy));
+          const tm = Math.max(0, (t0 + t1) / 2), shade = 0.5 + 0.5 * tm;
+          const at = card(cx + ca * r0, y0, cz + sa * r0, d, cl, (Math.random() - 0.5) * 0.5, shade, nv(ca * 0.75 + (Math.random() - 0.5) * 0.2, 0.62, sa * 0.75 + (Math.random() - 0.5) * 0.2), tm > 0.3 ? 0.6 : 0, c);
+          if (c === 0) TIPS.push([...at(SU0, 0.8, 0), ca, sa]);   // 장식 걸 자리: 맨 끝 가지 끝 가까이, 줄기 밑
+          if (t0 <= 0) break;
+          t1 = t0 + dt * 0.3;                               // 30% 씩 겹치게 (더 겹치면 같은 자리를 여러 번 그려 느려짐)
+        }
+      }
+    }
+    // 꼭대기: 위로 솟은 가지 몇 장
+    for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2, d = nv(Math.cos(a) * 0.28, 1, Math.sin(a) * 0.28);
+      card(cx, TREE.h - 1.25, cz, d, 1.05, 0, 0.95, nv(Math.cos(a), 0.5, Math.sin(a)), 0); }
+    {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(FP, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(FU, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(FC, 3)); g.setIndex(FI.flat());
+      const m = new THREE.MeshBasicMaterial({ map: spruceTex, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });   // 빛은 색에 구워 둠: 잎이 여러 겹이라 픽셀마다 조명 계산을 안 하는 게 훨씬 가벼움
+      m.alphaToCoverage = true;                              // 바늘잎 가장자리 계단 없이
+      add(new THREE.Mesh(g, m));
+    }
+    // 잎이 차지한 자리 (각도 96칸): 트리 밑 빈 높이(선물이 가지에 안 닿게) · 겉면 반지름(구슬 줄이 가지 위에 얹히게)
+    const NA = 96, NR = 70, DY = 0.15, NY = Math.ceil(TREE.h / DY) + 2, LOW = new Float32Array(NA * NR).fill(99), ENV = new Float32Array(NA * NY);
+    const abin = (x, z) => ((Math.round((Math.atan2(z - cz, x - cx) / (2 * Math.PI)) * NA) % NA) + NA) % NA;
+    FI.forEach((L) => { for (let t = 0; t < L.length; t += 3) {
+      const A = L[t] * 3, B = L[t + 1] * 3, C = L[t + 2] * 3;
+      if (Math.min(FP[A + 1], FP[B + 1], FP[C + 1]) > 2.4) continue;
+      for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4 - i; j++) {    // 삼각형 안을 고루 찍어 그 칸의 가장 낮은 잎 높이
+        const u = i / 4, v = j / 4, w = 1 - u - v, x = FP[A] * w + FP[B] * u + FP[C] * v, y = FP[A + 1] * w + FP[B + 1] * u + FP[C + 1] * v, z = FP[A + 2] * w + FP[B + 2] * u + FP[C + 2] * v;
+        const k = abin(x, z) * NR + Math.min(NR - 1, Math.floor(Math.hypot(x - cx, z - cz) / 0.1)); if (y < LOW[k]) LOW[k] = y;
+      }
+    } });
+    for (let i = 0; i < FP.length; i += 3) { const k = abin(FP[i], FP[i + 2]) * NY + Math.min(NY - 1, Math.round(FP[i + 1] / DY)); ENV[k] = Math.max(ENV[k], Math.hypot(FP[i] - cx, FP[i + 2] - cz)); }
+    const under = (x, z) => {                               // (x, z) 위로 잎까지 남은 높이 (옆 칸까지 보고 가장 낮은 값)
+      const r = Math.hypot(x - cx, z - cz); if (r < 2.7) return 0;   // 안쪽 원뿔
+      const ia = abin(x, z), ir = Math.floor(r / 0.1); let m = 99;
+      for (let da = -1; da <= 1; da++) for (let dr = -1; dr <= 1; dr++) { const kr = ir + dr; if (kr >= 0 && kr < NR) m = Math.min(m, LOW[((ia + da + NA) % NA) * NR + kr]); }
+      return m;
+    };
+    // 안쪽 깊은 곳의 은은한 전구 (가지 사이로 비치는 빛)
+    for (let i = 0; i < 320; i++) { const y = 0.6 + Math.random() * (TREE.h - 2.2), a = Math.random() * Math.PI * 2, r = coreR(y) * 1.02; treeBulb(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r, 0.55); }
+    // 장식 자리: 가지 끝 중에서 서로 너무 붙지 않게 골라 끝 아래에 매닮
+    {
+      const pick = [], MIN = 0.78;
+      for (let i = TIPS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [TIPS[i], TIPS[j]] = [TIPS[j], TIPS[i]]; }
+      TIPS.forEach((p) => { if (p[1] < 0.75 || p[1] > TREE.h - 1.4) return; if (pick.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < MIN)) return; pick.push(p); });
+      pick.forEach(([x, y, z, ca, sa]) => { const r = (0.13 + Math.random() * 0.06) * (1 - 0.3 * y / TREE.h), o = r * 0.35; orn(x + ca * o, y - 0.04 - r, z + sa * o, r); });   // 아래 층 가지에 덜 묻히게 살짝 바깥
+    }
+    // 꼭대기 별: 큰 빛살 4개 + 작은 빛살 4개, 십자로 두 장 (어느 쪽에서 봐도 별)
+    const glowTex = canvasTex(256, 256, (g, w, h) => {
+      const r = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+      r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.08, 'rgba(255,248,230,.85)'); r.addColorStop(0.25, 'rgba(255,236,200,.28)'); r.addColorStop(0.6, 'rgba(255,226,180,.06)'); r.addColorStop(1, 'rgba(255,226,180,0)');
+      g.fillStyle = r; g.fillRect(0, 0, w, h);
+    });
+    {
+      const S = 0.85, sh = new THREE.Shape(), sy = TREE.h + S * 0.6;
+      for (let i = 0; i < 16; i++) { const a = Math.PI / 2 + (i * Math.PI) / 8, rr = i % 2 ? S * 0.15 : i % 4 === 0 ? S : S * 0.5; const px = Math.cos(a) * rr, py = Math.sin(a) * rr; i ? sh.lineTo(px, py) : sh.moveTo(px, py); }
+      const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 }); sg.center();
+      const sm = basic({ color: 0xfffbf2 });
+      [0, Math.PI / 2].forEach((ry) => { const m = new THREE.Mesh(sg, sm); m.position.set(cx, sy, cz); m.rotation.y = ry; add(m); });
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff0d0, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.95 }));
+      glow.position.set(cx, sy, cz); glow.scale.setScalar(S * 5.5); add(glow);
+      for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, rr = S * (0.15 + Math.random() * 0.6); bulb(cx + Math.cos(a) * rr * 0.4, sy + Math.sin(a) * rr, cz + Math.sin(a) * rr * 0.4, 0.06, i % 3 ? WARMW : ICE); }
+    }
+    obstacles.push({ x: cx, z: cz, r: TREE.r + 0.45 });
+
+    /* 크리스마스 모델 (도현이 고른 파일: 전나무 · 장식 공 · 사탕지팡이 · 선물 상자 · 화환). 시즌에만, 문이 열린 뒤 Winter 질감과 같은 줄로 받음.
+       압축(meshopt)된 모델을 풀어 같은 재질끼리 한 덩어리로 합침 → 선물 80여 개·장식 수백 개도 재질마다 그리기 한 번 */
+    const MESHOPT = () => import('three/addons/libs/meshopt_decoder.module.js').then((m) => m.MeshoptDecoder);
+    const glb = (url) => fetchLater(1, () => MESHOPT().then((dec) => new GLTFLoader().setMeshoptDecoder(dec).loadAsync(url)));
+    const _bm = new THREE.Matrix4(), _bq = new THREE.Quaternion(), _be = new THREE.Euler(), _bp = new THREE.Vector3(), _bs = new THREE.Vector3();
+    const put = (x, y, z, ry, sx, sy = sx, sz = sx, rx = 0) => new THREE.Matrix4().compose(_bp.set(x, y, z), _bq.setFromEuler(_be.set(rx, ry, 0)), _bs.set(sx, sy, sz));
+    function bake(src, m4) {                                // 정수로 압축된 모델 → 보통 지오메트리로 풀어 그 자리에 놓음
+      const g = new THREE.BufferGeometry(), sg = src.geometry;
+      ['position', 'normal', 'uv'].forEach((k) => {
+        const a = sg.attributes[k]; if (!a) return; const n = a.itemSize, arr = new Float32Array(a.count * n);
+        for (let i = 0; i < a.count; i++) { arr[i * n] = a.getX(i); arr[i * n + 1] = a.getY(i); if (n > 2) arr[i * n + 2] = a.getZ(i); }
+        g.setAttribute(k, new THREE.BufferAttribute(arr, n));
+      });
+      g.setIndex(Array.from(sg.index.array));
+      src.updateWorldMatrix(true, false); return g.applyMatrix4(_bm.multiplyMatrices(m4, src.matrixWorld));
+    }
+    function addModel(geos, mat, extra) {                   // 합쳐서 Winter 묶음에. 처음 볼 때 멈칫하지 않게: 셰이더는 백그라운드에서, 질감·모양은 멈춰 있을 때 GPU 에 미리
+      const m = new THREE.Mesh(mergeGeometries(geos), mat);
+      new Set(['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'].map((k) => mat[k]).filter(Boolean)).forEach((t) => upload(() => renderer.initTexture(t)));
+      const ok = renderer.extensions.has('KHR_parallel_shader_compile') ? renderer.compileAsync(m, camera, scene).catch(() => {}) : Promise.resolve();
+      return ok.then(() => new Promise((done) => upload(() => {
+        const hid = [], objs = [m].concat(extra || []);    // 이것만 1px 그려서 올림 (로딩 화면 뒤 warmRooms 와 같은 방법)
+        scene.children.forEach((o) => { if (!o.isLight && o.visible) { o.visible = false; hid.push(o); } });
+        objs.forEach((o) => { scene.add(o); o.userData.fc = o.frustumCulled; o.frustumCulled = false; });
+        if (!renderer.xr.isPresenting) { renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1); renderer.render(scene, camera); renderer.setScissorTest(false); }
+        hid.forEach((o) => { o.visible = true; });
+        objs.forEach((o) => { o.frustumCulled = o.userData.fc; winterGroup.add(o); });
+        dirty = true; done(m);
+      })));
+    }
+    // 트리 밑: 흰 펠트 깔개 + 선물 상자 (모델, 두 겹으로 빙 둘러)
+    flat(2 * (TREE.r + 2.4), 2 * (TREE.r + 2.4), basic({ map: blob, transparent: true, depthWrite: false, opacity: 0.6 }), cx, 0.005, cz, 0);
+    const RF = TREE.r + 1.45;                               // 펜스 반지름
+    { const skirt = new THREE.Mesh(new THREE.CircleGeometry(RF - 0.08, 64), matte(0xf4efe6, { map: tex('linen', 5, 5, true) })); skirt.rotation.x = -Math.PI / 2; skirt.position.set(cx, 0.012, cz); add(skirt); }
+    const deco = glb('images/gallery/models/xmas-deco.glb?v=7d7e34d3').then((gl) => { const M = {}; gl.scene.traverse((o) => { if (o.isMesh) M[o.name] = o; }); return M; });
+    const kinds = (M, re) => Object.keys(M).filter((k) => re.test(k)).sort();
+    // 선물: 펜스 안쪽에 빼곡히 놓고 몇 곳은 2~3단으로 쌓음. 상자 모서리까지 재서 펜스에 안 닿고, 서로 안 겹치고, 트리 밑에선 가지에 안 닿는 것만
+    deco.then((M) => {
+      const names = kinds(M, /Gift_/), G = names.map((k) => {
+        const g = bake(M[k], new THREE.Matrix4()), p = g.attributes.position; g.computeBoundingBox();
+        const b = g.boundingBox, hx = Math.max(-b.min.x, b.max.x), hz = Math.max(-b.min.z, b.max.z); let lid = 0;
+        for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) > 0.95 * hx || Math.abs(p.getZ(i)) > 0.95 * hz) lid = Math.max(lid, p.getY(i));   // 뚜껑 윗면 (리본 매듭 빼고)
+        return { g, hx, hz, lid, top: b.max.y };
+      });
+      const ROUT = RF - 0.17, RIN = 2.75, out = [], piles = [];
+      const foot = (x, z, ry, hx, hz) => { const c = Math.cos(ry), s = Math.sin(ry);   // 바닥에 닿는 사각형 (돌린 상자)
+        return { x, z, ry, u: [[c, -s], [s, c]], h: [hx, hz], p: [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + i * hx * c + j * hz * s, z - i * hx * s + j * hz * c]) }; };
+      const proj = (F, [ux, uz]) => F.p.map(([x, z]) => x * ux + z * uz);
+      const hits = (A, B) => A.u.concat(B.u).every((ax) => { const a = proj(A, ax), b = proj(B, ax); return Math.min(...a) < Math.max(...b) + 0.03 && Math.min(...b) < Math.max(...a) + 0.03; });
+      const inside = (T, B) => B.u.every((ax, k) => { const c = B.x * ax[0] + B.z * ax[1]; return proj(T, ax).every((v) => Math.abs(v - c) < B.h[k] - 0.04); });
+      const room = (F) => Math.min(under(F.x, F.z), ...F.p.map(([x, z], i) => { const [x2, z2] = F.p[(i + 1) % 4]; return Math.min(under(x, z), under((x + x2) / 2, (z + z2) / 2)); }));
+      const gift = (x, z, ry, y, s, base) => {
+        const gi = G[Math.floor(Math.random() * G.length)], sx = s * (0.85 + Math.random() * 0.3), sz = s * (0.85 + Math.random() * 0.3), sy = s * (0.8 + Math.random() * 0.4);
+        const F = foot(x, z, ry, gi.hx * sx, gi.hz * sz);
+        if (F.p.some(([px, pz]) => { const r = Math.hypot(px - cx, pz - cz); return r > ROUT || r < RIN; })) return null;   // 펜스 · 안쪽 원뿔
+        if (base ? !inside(F, base) : piles.some((B) => hits(F, B))) return null;
+        if (room(F) < y + gi.top * sy + 0.05) return null;  // 위 가지
+        out.push(gi.g.clone().applyMatrix4(put(x, y, z, ry, sx, sy, sz)));
+        F.y = y + gi.lid * sy; F.s = s; return F;
+      };
+      for (let t = 0; t < 2600 && piles.length < 48; t++) {   // 바깥 줄(펜스 쪽, 잘 보이는 곳)부터 채우고, 안쪽 가지 밑, 마지막엔 작은 상자로 틈을 메움
+        const a = Math.random() * 2 * Math.PI, r = t < 700 || t >= 1600 ? ROUT - 0.2 - Math.random() * 0.9 : Math.sqrt(RIN * RIN + Math.random() * (ROUT * ROUT - RIN * RIN));
+        const F = gift(cx + Math.cos(a) * r, cz + Math.sin(a) * r, -a + (Math.random() - 0.5) * 1.1, 0.012, t < 1600 ? 1.25 + Math.random() * 0.65 : 0.85 + Math.random() * 0.4);
+        if (F) piles.push(F);
+      }
+      piles.forEach((B) => {                                // 위에 작은 상자 한두 개
+        for (let lv = 0, b = B; lv < 2 && Math.random() < (lv ? 0.45 : 0.7); lv++) {
+          let T = null;
+          for (let t = 0; t < 14 && !T; t++) { const s = b.s * (0.5 + Math.random() * 0.3), o = (Math.random() - 0.5) * 0.3 * Math.min(...b.h), q = Math.random() * 2 * Math.PI;
+            T = gift(b.x + Math.cos(q) * o, b.z + Math.sin(q) * o, b.ry + (Math.random() - 0.5) * 1.4, b.y, s, b); }
+          if (!T) break; b = T;
+        }
+      });
+      return addModel(out, M[names[0]].material);
+    }).catch((e) => console.warn('xmas model', e));
+    // 트리 장식: 장식 공 12가지 · 물방울 · 줄무늬(금·빨강) · 리본 공 · 사탕지팡이를 골고루 (오기 전엔 단순한 금·은 공)
+    deco.then((M) => {
+      const balls = kinds(M, /Balls_/), canes = kinds(M, /Cane_/), byMat = new Map();
+      const push = (mesh, m4) => { const k = mesh.material.name; if (!byMat.has(k)) byMat.set(k, { mat: mesh.material, geos: [] }); byMat.get(k).geos.push(bake(mesh, m4)); };
+      OP.forEach(([x, y, z, r], i) => {                       // 모양마다 꼭대기 고리가 (x, y + r, z) 에 걸림
+        const t = PAT[i % PAT.length], ry = Math.random() * Math.PI * 2, col = (i >> 1) % 2 ? 'Red' : 'Gold';
+        if (t === 'c') push(M[canes[i % canes.length]], put(x, y + r, z, ry, r * 5, undefined, undefined, 0.12));
+        else if (t === 'b') push(M[balls[(i * 5) % balls.length]], put(x, y + r, z, ry, r * 2));
+        else if (t === 'R') ['RibbonOrn_Ball', 'RibbonOrn_Ribbon'].forEach((k) => push(M[k], put(x, y + r, z, ry, r * 2.3)));
+        else { const n = `Ornament_${t === 'd' ? 'Drop' : 'Ribbed'}_${col}_`; ['Body', 'CapLoop'].forEach((k) => push(M[n + k], put(x, y + r, z, ry, r * 2))); }
+      });
+      const bm = M[balls[0]].material; bm.envMapIntensity = 1.5; bm.normalMap = null;   // 작은 공이라 요철 질감은 빼도 같아 보임 (그리는 비용만 줄어듦)
+      byMat.forEach((v) => { v.mat.envMapIntensity = Math.max(v.mat.envMapIntensity, 1.3); });
+      return Promise.all([...byMat.values()].map((v) => addModel(v.geos, v.mat))).then(() => { om.removeFromParent(); om.geometry.dispose(); dirty = true; });
+    }).catch((e) => console.warn('xmas model', e));
+    // 트리 둘레 낮은 펜스 + 팻말 (다른 방과 같은 모양)
+    const nP = 36, ring = (rad, tube, y) => { const t = new THREE.Mesh(new THREE.TorusGeometry(rad, tube, 6, 96), blackMat); t.rotation.x = Math.PI / 2; t.position.set(cx, y, cz); add(t); };
+    ring(RF, 0.011, FENCE_H); ring(RF, 0.006, FENCE_H * 0.45);
+    { const geo = new THREE.CylinderGeometry(0.018, 0.018, FENCE_H, 8), inst = new THREE.InstancedMesh(geo, blackMat, nP), mm = new THREE.Matrix4();
+      for (let k = 0; k < nP; k++) { const a = (k / nP) * Math.PI * 2; inst.setMatrixAt(k, mm.makeTranslation(cx + Math.cos(a) * RF, FENCE_H / 2, cz + Math.sin(a) * RF)); }
+      add(inst); }
+    { const n = 40; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; seg(cx + Math.cos(a) * RF, cz + Math.sin(a) * RF, cx + Math.cos(b) * RF, cz + Math.sin(b) * RF); } }
+    obstacles.push({ x: cx, z: cz, r: RF + 0.35 });
+    { const a = -Math.PI / 2 - 0.5, sx = cx + Math.cos(a) * (RF + 0.22), sz = cz + Math.sin(a) * (RF + 0.22), ry = Math.atan2(Math.cos(a), Math.sin(a));
+      box(0.025, 0.3, 0.025, blackMat, sx, 0.15, sz);
+      const sign = plane(0.44, 0.2, basic({ map: signTex }), sx, 0.36, sz); sign.rotation.order = 'YXZ'; sign.rotation.set(-0.75, ry, 0); }
+    // 벽의 화환 (동쪽 · 서쪽 · 남쪽): 모델 화환(160만 삼각형)을 정면에서 찍은 그림 + 벽에 지는 흐린 그림자, 둘레에 반짝이는 전구
+    {
+      const wt = tex('wreath', 1, 1, true), C = { P: [], U: [], I: [] }, S = { P: [], U: [], I: [] };
+      const quad = (o, x, y, z, nx, nz, h, u0) => { const b = o.P.length / 3, rx = nz, rz = -nx;   // 벽을 따라 가로 방향 (액자와 같은 식)
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c]) => o.P.push(x + rx * a * h, y + c * h, z + rz * a * h));
+        o.U.push(u0, 0, u0 + 0.5, 0, u0 + 0.5, 1, u0, 1); o.I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
+      [[x0, cz, 1, 0, 7.8, 1.6], [x1, cz, -1, 0, 7.8, 1.6], [cx, z1, 0, -1, 8.4, 2.0]].forEach(([x, z, nx, nz, y, R]) => {
+        const h = R * 120 / 116.6;                          // 찍은 그림의 테두리 여유
+        quad(S, x + nx * 0.02, y - R * 0.12, z + nz * 0.02, nx, nz, h * 1.04, 0.5);
+        quad(C, x + nx * 0.12, y, z + nz * 0.12, nx, nz, h, 0);
+        for (let i = 0; i < Math.round(R * 40); i++) { const a = Math.random() * Math.PI * 2, rr = R * (0.78 + (Math.random() - 0.5) * 0.36), d = 0.16 + Math.random() * 0.06;
+          bulb(x + nx * d + nz * Math.cos(a) * rr, y + Math.sin(a) * rr, z + nz * d - nx * Math.cos(a) * rr, 0.075); }
+      });
+      const mk = (o) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(o.U, 2)); g.setIndex(o.I); return g; };
+      add(new THREE.Mesh(mk(S), basic({ map: wt, transparent: true, depthWrite: false, opacity: 0.26 })));
+      const cm = basic({ map: wt, color: 0xf6f2ec, alphaTest: 0.5 }); cm.alphaToCoverage = true;
+      add(new THREE.Mesh(mk(C), cm));
+    }
+    // 앉아서 트리를 올려다보는 벤치 두 개
+    [-1, 1].forEach((s) => { const bx = cx + s * 4.4, bz = cz + RF + 1.7; bench(bx, bz, Math.atan2(cx - bx, cz - bz), WI, 2.4); });
+    // 입구 옆 벽: 방 이름 (웹사이트 Room 00 과 같은 글)
+    { const tx = canvasTex(1200, 760, (g, Wd, Hd) => {
+        const L = 30; g.fillStyle = 'rgba(23,23,22,.55)'; g.font = `500 44px ${MONO}`; g.fillText('ROOM 00', L, 70);
+        g.fillStyle = '#171716'; g.font = `700 260px ${SANS}`; g.fillText('Winter', L - 10, 330);
+        g.fillRect(L, 400, 70, 3);
+        g.fillStyle = 'rgba(23,23,22,.55)'; g.font = `500 40px ${MONO}`; g.fillText('UNTIL JANUARY 6', L, 490);
+      });
+      const px = dx - 6.2, py = 1.95;
+      plane(3.0, 1.9, basic({ map: tx, transparent: true }), px, py, z0 + 0.012, 0);
+      const top = H - 0.8, bottom = 0.15, hp = top - bottom;
+      plane(4.4, hp, basic({ map: poolTex((top - py) / hp), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.8 }), px, bottom + hp / 2, z0 + 0.008, 0);
+      lampAt(px, CH + 2.6, z0 + 1.6, new THREE.Vector3(px, py + 0.1, z0)); }
+    // 통로 위: 돌아가는 길 표지
+    { const tx = canvasTex(1120, 280, (g, Wd) => {
+        g.textAlign = 'center'; g.fillStyle = 'rgba(23,23,22,.55)'; g.font = `600 44px ${MONO}`; g.fillText('BACK TO', Wd / 2, 62);
+        g.fillStyle = '#171716'; g.font = `600 110px ${SANS}`; g.fillText('Lobby  →', Wd / 2, 200); });
+      plane(2.8, 0.7, basic({ map: tx, transparent: true }), dx, CH + 0.55, z0 + 0.012, 0); }
+
+    /* 사진 (웹사이트 Room 00 과 같은 순서): 왼쪽 벽 2026 → 맞은편 벽 → 오른쪽 벽, 한 바퀴 돌며 늘 왼쪽에서 오른쪽으로 보도록 벽 가운데에 모아 걺 */
+    {
+      const p0 = posts.length, GAP = 2.6;
+      [{ axis: 'z', line: x1, n: [-1, 0], c: cz, dir: 1, k: 4 },       // 들어와서 왼쪽 벽: 입구 → 안쪽
+        { axis: 'x', line: z1, n: [0, -1], c: cx, dir: -1, k: 4 },     // 맞은편 벽
+        { axis: 'z', line: x0, n: [1, 0], c: cz, dir: -1, k: 4 }       // 오른쪽 벽: 안쪽 → 입구
+      ].reduce((k, wd) => {
+        const items = W.works.slice(k, k + wd.k); if (!items.length) return k + wd.k;
+        const Wd = { axis: wd.axis, line: wd.line, n: wd.n, dir: wd.dir, h: 4.4, r: W, lamp: false };
+        const sizes = items.map(sizeOf), tot = sizes.reduce((sum, z) => sum + z.fw, 0) + GAP * (items.length - 1);
+        let at = wd.dir >= 0 ? wd.c - tot / 2 : wd.c + tot / 2, lo = Infinity, hi = -Infinity;
+        items.forEach((w, j) => {
+          const sz = sizes[j], c = wd.dir >= 0 ? at + sz.fw / 2 : at - sz.fw / 2;
+          at = wd.dir >= 0 ? at + sz.fw + GAP : at - sz.fw - GAP;
+          hang(W, w, wd.axis === 'x' ? { x: c, z: wd.line } : { x: wd.line, z: c }, Wd, sz);
+          lo = Math.min(lo, c - sz.fw / 2 - 0.4); hi = Math.max(hi, c + sz.fw / 2 + 0.4);
+        });
+        fence(Wd, lo, hi);
+        return k + wd.k;
+      }, 0);
+      const ps = posts.splice(p0), geo = new THREE.CylinderGeometry(0.018, 0.018, FENCE_H, 8), inst = new THREE.InstancedMesh(geo, blackMat, ps.length), mm = new THREE.Matrix4();
+      ps.forEach(([px, pz], k) => inst.setMatrixAt(k, mm.makeTranslation(px, FENCE_H / 2, pz)));
+      add(inst);
+      frames.sort((a, b) => WORKS.indexOf(a.w) - WORKS.indexOf(b.w));   // Room 00 사진이 맨 앞 (관람 순서도 About → Winter → People)
+    }
+
+    /* 전구 한 번에 그리기: 화면 크기에 맞춘 점. 대부분은 천천히 숨 쉬듯, 셋 중 하나는 또렷이 깜빡이고,
+       가끔 별 필터처럼 십자 빛살로 번쩍임. 장식 공에도 같은 시계로 빛이 스쳐 반짝임 (GLINT) */
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(LP, 3));
+    bg.setAttribute('tint', new THREE.Float32BufferAttribute(LC, 3));
+    bg.setAttribute('sz', new THREE.Float32BufferAttribute(LS, 2));
+    const BULB_V = `attribute vec3 tint; attribute vec2 sz; uniform float uTime, uScale, uTw; varying vec3 vC; varying float vF, vK, vP;
+        void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); float sd = sz.y, ph = uTime * (0.7 + sd * 1.9) + sd * 61.0;
+          float fl = uTw * pow(max(sin(uTime * (0.45 + fract(sd * 13.7) * 0.45) + sd * 97.0), 0.0), 48.0);   // 번쩍: 0.4초쯤, 8~14초마다
+        #ifdef GLINT
+          mv.xyz += normalize(-mv.xyz) * sz.x * 1.25 + vec3(-0.3, 0.35, 0.0) * sz.x;   // 공 겉면 중 위쪽 빛 받는 자리 (보는 쪽, 공보다 살짝 앞)
+          float tw = 0.0, s = sz.x * 0.5, k = 7.0;
+        #else
+          float tw = mix(1.0, fract(sd * 7.31) < 0.33 ? 0.18 + 0.82 * pow(0.5 + 0.5 * sin(ph * 1.6), 2.0) : 1.0 - 0.32 * (0.5 + 0.5 * sin(ph)), uTw), s = sz.x;
+          fl *= step(0.72, fract(sd * 3.97)); float k = 4.0;
+        #endif
+          gl_Position = projectionMatrix * mv;
+          vF = fl; vK = 1.0 + k * fl; vC = tint * (tw + 1.3 * fl);
+          gl_PointSize = clamp(s * uScale / -mv.z, 1.5, 64.0) * vK; vP = gl_PointSize; }`;
+    const BULB_F = `varying vec3 vC; varying float vF, vK, vP;
+        void main() { vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q) * vK;
+          float c = smoothstep(0.42, 0.0, r) * 1.5 + pow(max(1.0 - r, 0.0), 2.4) * 0.5;
+          if (vF > 0.003) { vec2 a = abs(q) * vP * 0.5; float L = vP * 0.5;   // 십자 빛살 (굵기 1~2px, 끝으로 갈수록 흐려짐)
+            c += vF * (exp(-a.y / 1.3) * pow(1.0 - a.x / L, 2.0) + exp(-a.x / 1.3) * pow(1.0 - a.y / L, 2.0)) * 0.9; }
+          if (c < 0.004 || dot(vC, vC) < 1e-6) discard;
+          gl_FragColor = vec4(vC * c, 1.0); }`;
+    bulbMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uScale: { value: 900 }, uTw: { value: reduceMotion ? 0 : 1 } },
+      vertexShader: BULB_V, fragmentShader: BULB_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    });
+    const pts = new THREE.Points(bg, bulbMat); pts.frustumCulled = false; pts.position.set(0, 0, 0); add(pts);
+    {
+      const GP = [], GS = [], GC = [];
+      OP.forEach(([x, y, z, r], i) => { if (PAT[i % PAT.length] === 'c') return; GP.push(x, y - 0.3 * r, z); GS.push(r, Math.random()); GC.push(1, 0.95, 0.84); });   // 사탕지팡이는 빼고
+      const gg = new THREE.BufferGeometry();
+      gg.setAttribute('position', new THREE.Float32BufferAttribute(GP, 3)); gg.setAttribute('tint', new THREE.Float32BufferAttribute(GC, 3)); gg.setAttribute('sz', new THREE.Float32BufferAttribute(GS, 2));
+      const gm = new THREE.ShaderMaterial({ uniforms: bulbMat.uniforms, defines: { GLINT: 1 }, vertexShader: BULB_V, fragmentShader: BULB_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+      const gp = new THREE.Points(gg, gm); gp.frustumCulled = false; add(gp);
+    }
+    // 금색 구슬 줄: 위에서 아래로 여섯 바퀴 나선, 가지 겉면에 얹혀 1.6m 마다 살짝 늘어짐. 구슬은 빛 받은 공처럼 그린 점 (수천 개라도 그리기 한 번)
+    {
+      const envAt = (a, y) => { const ia = ((Math.round((a / (2 * Math.PI)) * NA) % NA) + NA) % NA, iy = Math.round(y / DY); let sum = 0, n = 0;
+        for (let da = -1; da <= 1; da++) for (let dy = -1; dy <= 1; dy++) { const v = ENV[((ia + da + NA) % NA) * NY + Math.max(0, Math.min(NY - 1, iy + dy))]; if (v > 0) { sum += v; n++; } }
+        return n ? sum / n : tipR(y); };
+      const BP = [], yA = TREE.h - 2.3, yB = 1.6, TH = 6 * 2 * Math.PI, BEAD = 0.062, a0 = Math.random() * 2 * Math.PI, yAt = (t) => yA + ((yB - yA) * t) / TH;
+      for (let ta = 0; ta < TH; ) {
+        const R = Math.max(0.9, tipR(yAt(ta))), tb = Math.min(TH, ta + 1.6 / R), len = (tb - ta) * R, n = Math.ceil(len / BEAD), sag = 0.1 + 0.08 * len;
+        for (let i = 0; i < n; i++) { const u = i / n, t = ta + (tb - ta) * u, a = a0 + t, y = yAt(t) - sag * Math.sin(Math.PI * u), r = envAt(a, y) - 0.03;
+          BP.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r); }
+        ta = tb;
+      }
+      const gb = new THREE.BufferGeometry(); gb.setAttribute('position', new THREE.Float32BufferAttribute(BP, 3));
+      add(new THREE.Points(gb, new THREE.ShaderMaterial({ uniforms: { uScale: bulbMat.uniforms.uScale, uSize: { value: BEAD } },
+        vertexShader: `uniform float uScale, uSize; void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(uSize * uScale / -mv.z, 1.0, 40.0); }`,
+        fragmentShader: `void main() { vec2 p = gl_PointCoord * 2.0 - 1.0; float r2 = dot(p, p); if (r2 > 1.0) discard;
+          vec3 n = vec3(p.x, -p.y, sqrt(1.0 - r2)); float d = max(dot(n, vec3(-0.27, 0.68, 0.68)), 0.0), s = pow(max(dot(n, vec3(-0.15, 0.35, 0.92)), 0.0), 40.0);
+          gl_FragColor = vec4(vec3(0.84, 0.62, 0.28) * (0.3 + 0.85 * d) + vec3(1.0, 0.93, 0.78) * s, 1.0); }` })));
+    }
+    // 장식 공 (금 · 샴페인 · 은 · 진주 · 드문 남색): 반사가 반짝이게
+    const om = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.85, envMapIntensity: 1.4 }), OM.length);
+    OM.forEach((m, k) => { om.setMatrixAt(k, m); om.setColorAt(k, OC[k]); });
+    add(om);
+    /* 천장에 매단 눈송이 (모델 눈송이 8가지를 위에서 찍은 그림): 줄 끝에서 천천히 돎 (전구 반짝임과 같은 시계) */
+    {
+      const FL = [], coneAt = (y) => tipR(y) + 0.3;
+      for (let t = 0; FL.length < 40 && t < 5000; t++) {
+        const x = x0 + 2 + Math.random() * (2 * half - 4), z = z0 + 2.5 + Math.random() * (2 * half - 4.5), y = 5.8 + Math.random() * 7.4, sz = 0.7 + Math.random() * 0.6;
+        if (Math.hypot(x - cx, z - cz) < Math.max(coneAt(y - sz) + sz + 0.8, 3.4)) continue;   // 트리·꼭대기 별과 안 겹치게
+        if (FL.some((f) => Math.hypot(f[0] - x, f[2] - z) < 2.2)) continue;                     // 줄끼리 너무 붙지 않게
+        FL.push([x, y, z, sz]);
+      }
+      const P = [], UV = [], C = [], I = [], L = [];
+      FL.forEach(([x, y, z, sz], k) => {
+        const cell = k % 8, u0 = (cell % 4) / 4, v0 = cell < 4 ? 0.5 : 0, ph = Math.random() * 6.283, h = sz / 2, b = P.length / 3;
+        [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([dx, dy]) => { P.push(x + dx, y - h + dy, z); C.push(x, y, z, ph); });   // 그림 위 가운데(고리)가 줄 끝
+        UV.push(u0, v0, u0 + 0.25, v0, u0 + 0.25, v0 + 0.5, u0, v0 + 0.5);
+        I.push(b, b + 1, b + 2, b, b + 2, b + 3);
+        L.push(x, y, z, x, H, z);
+      });
+      const fg = new THREE.BufferGeometry();
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); fg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); fg.setAttribute('aC', new THREE.Float32BufferAttribute(C, 4)); fg.setIndex(I);
+      const fm = basic({ map: tex('snowflake', 1, 1, true), color: 0xedf1f6, alphaTest: 0.5, side: THREE.DoubleSide });
+      fm.alphaToCoverage = true;                             // 가장자리 계단 없이 (안티에일리어싱)
+      fm.onBeforeCompile = (sh) => {
+        sh.uniforms.uTime = bulbMat.uniforms.uTime; sh.uniforms.uTw = bulbMat.uniforms.uTw;
+        sh.vertexShader = 'attribute vec4 aC;\nuniform float uTime, uTw;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+          'float th = aC.w + uTw * uTime * (fract(aC.w * 3.7) - 0.5) * 0.5; vec2 d = position.xz - aC.xz;\n' +
+          'vec3 transformed = vec3(aC.x + d.x * cos(th) - d.y * sin(th), position.y, aC.z + d.x * sin(th) + d.y * cos(th));');
+      };
+      const fl = new THREE.Mesh(fg, fm); fl.frustumCulled = false; add(fl);
+      const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(L, 3));
+      add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xcdc6ba, transparent: true, opacity: 0.55 })));
+    }
+
+    scene.children.slice(k0).forEach((o) => { if (!solids.includes(o)) winterGroup.add(o); });   // 벽은 늘 그리고, 나머지는 Winter 묶음으로
+    scene.add(winterGroup);
+    texRank = 0;
+
+    // 로비 쪽: 문 위 표지 + 누르면 들어가는 문
+    const lt = canvasTex(1120, 280, (g, Wd) => {
+      g.textAlign = 'center'; g.fillStyle = '#8a5a1c'; g.font = `600 44px ${MONO}`; g.fillText('UNTIL JANUARY 6', Wd / 2, 62);
+      let fs = 110; g.font = `600 ${fs}px ${SANS}`; while (g.measureText('00 — Winter  →').width > Wd - 60) { fs -= 4; g.font = `600 ${fs}px ${SANS}`; }
+      g.fillStyle = '#171716'; g.fillText('00 — Winter  →', Wd / 2, 200);
+    });
+    plane(2.6, 0.65, basic({ map: lt, transparent: true }), dx, DOOR_H + 0.48, W.door.z - 0.012, Math.PI);
+    const hit = plane(DOOR_W - 0.1, DOOR_H - 0.05, basic({ visible: false, side: THREE.DoubleSide }), dx, (DOOR_H - 0.05) / 2, W.door.z, 0);
+    hit.userData.door = { winter: true }; doorHits.push(hit);
+  }
+
+  const photoMeshes = frames.map((f) => f.photo);          // (Winter 방 사진까지 건 뒤)
+  $('count').textContent = '— / ' + frames.length;        // 시즌에는 Winter 사진까지 (HTML 에 적힌 31 대신)
 
   /* ---------- 사진 텍스처: 가까운 것만 불러오고, 멀어지면 내림 ---------- */
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -1017,7 +1540,7 @@
     let ctx = null, on = false, master, wet, dry, roomTone, roomLP, hum, heater, heaterFan, musicIn, musicVol, song = null, pauseT = 0;
     const speakers = [];                                   // 방마다 천장 스피커 2개
     const SONG = 'audio/ditto-christmas.mp3', MUSIC = 0.1;    // 음악 크기 (작을수록 은은함)
-    const ROOMWET = { lobby: 0.5, people: 0.42, daily: 0.34, film: 0.38, portrait: 0.35, experimental: 0.62 };
+    const ROOMWET = { lobby: 0.5, people: 0.42, daily: 0.34, film: 0.38, portrait: 0.35, experimental: 0.62, winter: 0.58 };   // 크고 높은 Winter 방은 울림이 김
     function noiseBuf(sec, color) {
       const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
       for (let c = 0; c < 2; c++) {
@@ -1069,7 +1592,7 @@
       musicIn.connect(hp); hp.connect(pk); pk.connect(lp);
       const sendDry = ctx.createGain(); sendDry.gain.value = 0.55; sendDry.connect(dry);
       const sendWet = ctx.createGain(); sendWet.gain.value = 1.1; sendWet.connect(verb);
-      rooms.forEach((r) => {
+      (WINTER ? rooms.concat([{ key: 'winter', cx: WINTER.cx, cz: WINTER.cz, h: 6.5 }]) : rooms).forEach((r) => {   // Winter 방도 스피커 2개 (높은 천장 대신 트리 중간 높이)
         const occl = ctx.createGain(); occl.gain.value = 0; lp.connect(occl);            // 벽 너머 다른 방 스피커는 거의 안 들림
         [-1, 1].forEach((side) => {
           const p = ctx.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = 2.5; p.rolloffFactor = 0.9; p.maxDistance = 40;
@@ -1141,7 +1664,12 @@
   }
 
   /* ---------- 관람 순서: 방마다 [입구 가벽(방 이름·글) → 사진들] ---------- */
-  const stops = [{ kind: 'about', r: lobby }];             // 로비: About 벽 → 01 People …
+  const stops = [{ kind: 'about', r: lobby }];             // 로비: About 벽 → (겨울: 00 Winter) → 01 People …
+  if (WINTER) {
+    stops.push({ kind: 'winter', r: WINTER });
+    frames.forEach((f, i) => { if (f.r === WINTER) { f.stop = stops.length; stops.push({ kind: 'photo', r: WINTER, f, fi: i }); } });
+  }
+  const winterStop = () => stops.findIndex((s) => s.kind === 'winter');
   rooms.forEach((r) => {
     if (!r.i) return;
     stops.push({ kind: 'title', r });
@@ -1189,6 +1717,11 @@
       const pos = new THREE.Vector3(cx, EYE, ABOUT.z - d), a = anglesTo(pos, new THREE.Vector3(cx, ABOUT.textY - 0.05, ABOUT.z));
       return { pos, yaw: a.yaw, pitch: a.pitch, room: 0 };
     }
+    if (st.kind === 'winter') {                             // 방 입구에 서서 트리를 올려다봄
+      const W = WINTER, narrow = camera.aspect < 1;
+      const pos = new THREE.Vector3(W.cx, EYE, W.z0 + (narrow ? 0.9 : 1.3)), a = anglesTo(pos, new THREE.Vector3(W.cx, narrow ? 6.6 : 6.2, W.cz));
+      return { pos, yaw: a.yaw, pitch: a.pitch, room: WI };
+    }
     const T = st.r.title, t = fovT();                       // 가벽 정면, 문 바로 안쪽
     const d = TW.depth - TW.t / 2 - 0.2;                   // 문 바로 안쪽에 서서 가벽 전체를 봄
     void t;
@@ -1196,8 +1729,12 @@
     const a = anglesTo(pos, new THREE.Vector3(T.x, TW.py - 0.05, T.z));
     return { pos, yaw: a.yaw, pitch: a.pitch, room: st.r.i, door: true };
   }
+  function winterWay() {                                   // 로비 문 앞 → 통로 → 방 입구
+    const W = WINTER, x = W.door.x;
+    return [new THREE.Vector3(x, EYE, W.door.z - 1.4), new THREE.Vector3(x, EYE, W.door.z + 0.9), new THREE.Vector3(x, EYE, W.z0 + 0.4)];
+  }
   function doorPt(r, side) { const d = r.doors[side], [nx, nz] = NORMAL[side]; return new THREE.Vector3(d.x + nx * 1.4, EYE, d.z + nz * 1.4); }
-  const roomAt = (x, z) => rooms.find((r) => Math.abs(x - r.cx) <= HALF + 0.1 && Math.abs(z - r.cz) <= HALF + 0.1);
+  const roomAt = (x, z) => rooms.find((r) => Math.abs(x - r.cx) <= HALF + 0.1 && Math.abs(z - r.cz) <= HALF + 0.1) || (inWinter(x, z, 0.1) ? WINTER : undefined);
   function segDist(a, b, o) {
     const abx = b.x - a.x, abz = b.z - a.z, len2 = abx * abx + abz * abz || 1e-9;
     const t = THREE.MathUtils.clamp(((o.x - a.x) * abx + (o.z - a.z) * abz) / len2, 0, 1);
@@ -1205,14 +1742,15 @@
   }
   function route(a, b) {                                   // 장애물(원) 둘레의 점들로 그래프를 만들어 최단 경로 (다익스트라)
     const r = roomAt((a.x + b.x) / 2, (a.z + b.z) / 2); if (!r) return [];
-    const obs = obstacles.filter((o) => Math.abs(o.x - r.cx) < HALF + 1 && Math.abs(o.z - r.cz) < HALF + 1 &&
+    const RH = r.half || HALF;                              // Winter 방은 더 큼
+    const obs = obstacles.filter((o) => Math.abs(o.x - r.cx) < RH + 1 && Math.abs(o.z - r.cz) < RH + 1 &&
       Math.hypot(a.x - o.x, a.z - o.z) >= o.r && Math.hypot(b.x - o.x, b.z - o.z) >= o.r);   // 출발·도착이 안에 있는 것(소파에서 일어날 때 등)은 무시
     const clear = (p, q) => obs.every((o) => segDist(p, q, o) >= o.r);
     if (clear(a, b)) return [];
     const nodes = [a, b];
     obs.forEach((o) => { for (let k = 0; k < 12; k++) {
       const ang = (k / 12) * Math.PI * 2, R = o.r + 0.45, x = o.x + Math.cos(ang) * R, z = o.z + Math.sin(ang) * R;
-      if (Math.abs(x - r.cx) > HALF - 0.45 || Math.abs(z - r.cz) > HALF - 0.45) continue;
+      if (Math.abs(x - r.cx) > RH - 0.45 || Math.abs(z - r.cz) > RH - 0.45) continue;
       if (obs.some((o2) => Math.hypot(x - o2.x, z - o2.z) < o2.r)) continue;
       nodes.push(new THREE.Vector3(x, EYE, z));
     } });
@@ -1234,14 +1772,18 @@
   }
   function planPath(from, to) {
     const pts = [from.pos.clone().setY(EYE)];
-    if (from.room !== to.room) {                            // 고리에서 더 가까운 쪽으로, 문만 지나서
-      const fwd = (to.room - from.room + N_ROOMS) % N_ROOMS, step = fwd <= N_ROOMS - fwd ? 1 : -1;
-      for (let r = from.room; r !== to.room; r = (r + step + N_ROOMS) % N_ROOMS) {
+    let fr = from.room, tr = to.room, fDoor = from.door, tDoor = to.door;
+    if (fr === WI && tr !== WI) { winterWay().reverse().forEach((q) => pts.push(q)); fr = 0; fDoor = false; }   // Winter 방에서 나갈 때: 통로 → 로비
+    const tr0 = tr === WI ? 0 : tr; if (tr === WI) tDoor = false;
+    if (fr !== tr0 && !(fr === WI && tr === WI)) {          // 고리에서 더 가까운 쪽으로, 문만 지나서
+      const fwd = (tr0 - fr + N_ROOMS) % N_ROOMS, step = fwd <= N_ROOMS - fwd ? 1 : -1;
+      for (let r = fr; r !== tr0; r = (r + step + N_ROOMS) % N_ROOMS) {
         const a = rooms[r], b = rooms[(r + step + N_ROOMS) % N_ROOMS];
-        if (!(r === from.room && from.door && step < 0)) pts.push(doorPt(a, step > 0 ? a.exit : a.entry));
-        if (!(b.i === to.room && to.door && step > 0)) pts.push(doorPt(b, step > 0 ? b.entry : b.exit));   // 가벽 앞은 문 바로 안쪽이라 문 앞 점이 필요 없음
+        if (!(r === fr && fDoor && step < 0)) pts.push(doorPt(a, step > 0 ? a.exit : a.entry));
+        if (!(b.i === tr0 && tDoor && step > 0)) pts.push(doorPt(b, step > 0 ? b.entry : b.exit));   // 가벽 앞은 문 바로 안쪽이라 문 앞 점이 필요 없음
       }
     }
+    if (tr === WI && fr !== WI) winterWay().forEach((q) => pts.push(q));            // 로비 → 통로 → Winter 방
     pts.push(to.pos.clone().setY(EYE));
     const out = [pts[0]];                                   // 방 안 구간마다: 소파·가벽·칸막이를 피하는 가장 짧은 길
     for (let k = 1; k < pts.length; k++) { route(pts[k - 1], pts[k]).forEach((q) => out.push(q)); out.push(pts[k]); }
@@ -1323,6 +1865,7 @@
   }
   function goDoor(door) {                                   // 문을 누르면: 그 문을 지나 들어가 섬
     const at = here.room;
+    if (door.winter) return at === WI ? go(-1) : go(winterStop());                 // 로비 남쪽의 겨울 통로
     if (at === door.b) return door.a === 0 ? go(-1) : go(lastStop(door.a));        // 뒤로: 이전 방의 마지막 사진 앞
     return door.b === 0 ? go(-1) : go(titleStop(door.b));                          // 앞으로: 다음 방 입구 가벽 앞
   }
@@ -1368,6 +1911,12 @@
         cap.appendChild(el('span', 't', 'DOSTER (Dohyeon)'));
         cap.appendChild(el('span', 'd', 'Photographer / Filmmaker / Developer'));
         $('count').textContent = '— / ' + frames.length;
+      } else if (st.kind === 'winter') {
+        cap.classList.add('is-room');
+        cap.appendChild(el('span', 'k', 'Room 00'));
+        cap.appendChild(el('span', 't', 'Winter'));
+        cap.appendChild(el('span', 'd', 'Until January 6'));
+        $('count').textContent = '— / ' + frames.length;
       } else if (st.kind === 'title') {                     // 방 입구: 방 이름과 글을 먼저 읽고 감
         cap.classList.add('is-room');
         cap.appendChild(el('span', 'k', `Room ${num} / 0${N_ROOMS - 1}`));
@@ -1376,7 +1925,7 @@
         $('count').textContent = '— / ' + frames.length;
       } else {
         const c = st.f.w.cap;
-        cap.appendChild(el('span', 't', c[0] || ''));
+        if (c[0]) cap.appendChild(el('span', 't', c[0]));     // Room 00 앞 4장처럼 제목 없는 사진은 촬영 정보만
         const m = el('span', 'm', '');
         c.slice(1).forEach((s) => m.appendChild(el('span', '', s)));
         cap.appendChild(m);
@@ -1407,7 +1956,7 @@
     for (let s = -1; s < stops.length; s++) { const v = viewForStop(s), d = Math.hypot(v.pos.x - p.x, v.pos.z - p.z); if (d < bd) { bd = d; best = s; } }
     return best;
   }
-  function nearestRoom(x, z) { let best = rooms[0], bd = Infinity; rooms.forEach((r) => { const d = Math.hypot(x - r.cx, z - r.cz); if (d < bd) { bd = d; best = r; } }); return best; }
+  function nearestRoom(x, z) { if (inWinter(x, z, 0.3)) return WINTER; let best = rooms[0], bd = Infinity; rooms.forEach((r) => { const d = Math.hypot(x - r.cx, z - r.cz); if (d < bd) { bd = d; best = r; } }); return best; }
   function collide(p) {                                     // 벽·펜스·소파에 닿으면 미끄러지듯 밀려남
     for (let it = 0; it < 3; it++) for (const [ax, az, bx, bz] of segs) {
       const abx = bx - ax, abz = bz - az, l2 = abx * abx + abz * abz || 1e-9;
@@ -1547,6 +2096,7 @@
 
   /* ---------- 그리기: 변화가 있을 때만 ---------- */
   let dirty = true;
+  const _dbs = new THREE.Vector2();
   function resize() {
     const w = innerWidth, h = innerHeight;
     renderer.setSize(w, h, false);
@@ -1558,10 +2108,11 @@
 
   /* 보이는 방만 그리기: 지금 서 있는 방 + 열린 문 너머로 실제로 보이는 방 (벽 뒤 방의 액자·사진·글씨·가구는 GPU 에 보내지 않음) */
   const roomGroups = rooms.map(() => { const g = new THREE.Group(); scene.add(g); return g; });
+  if (WINTER) roomGroups.push(winterGroup);                 // roomGroups[WI]
   let sortedTo = 0;
   function sortRooms() {                                    // 물건마다 놓인 칸의 방 묶음으로 (늦게 들어온 소파·입체 글자도)
     scene.children.slice(sortedTo).forEach((o) => {
-      if (o === rig || o.isLight || o.isInstancedMesh || roomGroups.includes(o) || solids.includes(o)) return;   // 카메라·조명·모든 방에 걸친 펜스 기둥은 그대로. 벽도: 벽 이음새의 아주 작은 틈으로 옆 방 벽이 비치는 것까지 지금과 같게
+      if (o === rig || o === peopleGroup || o.isLight || o.isInstancedMesh || roomGroups.includes(o) || solids.includes(o)) return;   // 카메라·조명·모든 방에 걸친 펜스 기둥은 그대로. 벽도: 벽 이음새의 아주 작은 틈으로 옆 방 벽이 비치는 것까지 지금과 같게
       const r = rooms.find((q) => q.col === Math.round(o.position.x / CELL) && q.row === Math.round(o.position.z / CELL));
       if (r) roomGroups[r.i].add(o);
     });
@@ -1573,6 +2124,11 @@
     const box = new THREE.Box3(new THREE.Vector3(d.x - (ax ? w : t), 0, d.z - (ax ? t : w)), new THREE.Vector3(d.x + (ax ? w : t), DOOR_H + 0.05, d.z + (ax ? t : w)));
     links[r.i].push({ to, box }); links[to].push({ to: r.i, box });
   });
+  if (WINTER) {                                             // 로비 ↔ Winter 통로 문
+    const d = WINTER.door, w = DOOR_W / 2 + 0.05, t = WALL_T + 0.05;
+    const box = new THREE.Box3(new THREE.Vector3(d.x - w, 0, d.z - t), new THREE.Vector3(d.x + w, DOOR_H + 0.05, d.z + t));
+    links.push([{ to: 0, box }]); links[0].push({ to: WI, box });
+  }
   const frustum = new THREE.Frustum(), viewProj = new THREE.Matrix4(), corner = new THREE.Vector3(), seen = [];
   function through(box, win) {                              // 문 구멍이 화면에 차지하는 네모 ∩ 지금까지 열린 창 (안 보이면 null)
     if (!frustum.intersectsBox(box)) return null;
@@ -1596,6 +2152,7 @@
     frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     seen.length = 0;
     const m = HALF + 0.35, p = camera.position, at = rooms.filter((r) => Math.abs(p.x - r.cx) <= m && Math.abs(p.z - r.cz) <= m);   // 문턱 위에서는 두 방 모두
+    if (WINTER && inWinter(p.x, p.z, 0.35)) at.push(WINTER);
     at.forEach((r) => see(r.i, [-1, -1, 1, 1], -1, 0));
     roomGroups.forEach((g, i) => { g.visible = !at.length || !!seen[i]; });
   }
@@ -1610,8 +2167,9 @@
   }
 
   function frame(now) {
-    if (xrOn) { if (uploads.length) uploads.shift()(); xrFrame(now); renderer.render(scene, camera); return; }   // VR: 한 장에 하나씩 계속 올림
+    if (xrOn) { if (uploads.length) uploads.shift()(); xrFrame(now); stepPeople(now); sendSelf(now); if (bulbMat) bulbMat.uniforms.uTime.value = now / 1000; renderer.render(scene, camera); return; }   // VR: 한 장에 하나씩 계속 올림
     if (!ready) return;                                     // 로딩 화면 뒤에서는 그리지 않음 (준비가 끝나면 한 번에)
+    sendSelf(now);
     if (tween && tween(now)) {
       tween = null;
       if (pending) { const q = pending; pending = null; q(); }
@@ -1620,6 +2178,8 @@
     if (scan && now >= scan.t0) { const q = (now - scan.t0) / scan.ms; yaw = q >= 1 ? 0 : scan.A * Math.sin(2 * Math.PI * smooth(q)); if (q >= 1) scan = null; dirty = true; }
     for (let i = fades.length - 1; i >= 0; i--) if (fades[i](now)) fades.splice(i, 1);
     const walkingFree = free ? freeStep(now) : false;
+    if (stepPeople(now)) dirty = true;
+    if (bulbMat && winterGroup.visible && !reduceMotion && now - lastTw > (touch ? 66 : 33)) { lastTw = now; dirty = true; }   // 트리 전구 반짝임·눈송이 (Winter 방이 보일 때만, 폰은 초당 15번: 천천히 변해서 똑같아 보이고 배터리·발열이 덜함)
     moving = !!(tween || walkingFree || scan || (drag && drag.moved));
     if (uploads.length && !moving) uploads.shift()();       // 멈춰 있을 때 하나씩 GPU 로
     if (!dirty && !tween && !fades.length && !scan && !walkingFree) return;
@@ -1627,10 +2187,127 @@
     camera.position.copy(camPos);
     camera.rotation.set(tilt + pitch, heading + yaw, 0, 'YXZ');
     sfx.listen(camPos, heading + yaw);                     // 소리를 듣는 위치·방향 = 카메라
+    if (bulbMat) { bulbMat.uniforms.uTime.value = now / 1000; bulbMat.uniforms.uScale.value = renderer.getDrawingBufferSize(_dbs).y / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2)); }
     cullRooms();
     renderer.render(scene, camera);
     window.__dosterHallLoad.ready();
   }
+
+
+  /* ---------- 다른 방문자: 지금 3D 홀에 들어와 있는 사람들이 캐릭터로 보임 ----------
+     사람 모델 = WithAI-for-Mac 의 character_stickman. 위치는 친구 서버(dostervibes.kro.kr)의 hall-presence 가 그대로 전달.
+     ?mp=off 끄기 · ?mp=demo 가짜 방문자 4명이 관람 순서대로 돌아다님 (미리보기용) */
+  const peopleGroup = new THREE.Group(); scene.add(peopleGroup);
+  const visitors = new Map(), bots = [];
+  const MP = (() => { try { return new URLSearchParams(location.search).get('mp'); } catch (e) { return null; } })();
+  const PRESENCE_URL = MP && /^ws:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(MP) ? MP : 'wss://dostervibes.kro.kr/hall-ws';   // ?mp=ws://localhost:3001/hall-ws (내 컴퓨터에서 시험)
+  let people = null, presence = null, lastPpl = 0, lastPT = 0;
+  const _me = new THREE.Vector3(), _dir = new THREE.Vector3();
+  function pplCount() { const e = $('ppl'); e.hidden = visitors.size === 0; e.querySelector('.n').textContent = String(visitors.size + 1); }
+  function addVisitor(id, look) {
+    if (!people || visitors.has(id) || visitors.size >= 40) return;
+    const v = new people.Visitor(look); v.g.visible = false; peopleGroup.add(v.g); visitors.set(id, v); pplCount(); dirty = true;
+  }
+  function dropVisitor(id) {
+    const v = visitors.get(id); if (!v) return;
+    peopleGroup.remove(v.g); v.g.traverse((o) => { if (o.isMesh && !o.isSkinnedMesh && o !== v.shadow) o.geometry.dispose(); });
+    visitors.delete(id); pplCount(); dirty = true;
+  }
+  function startPeople() {
+    if (MP === 'off') return;
+    import('./js/hall-people.js?v=3ff42ee3').then(async (mod) => {
+      await mod.loadModel(new URL('js/stickman.js?v=031a3db2', location.href).href);
+      people = mod;
+      if (MP === 'demo') return demoPeople();
+      presence = mod.connectPresence(PRESENCE_URL, mod.myLook(), {
+        reset: () => [...visitors.keys()].forEach(dropVisitor),
+        join: addVisitor,
+        move: (id, p) => { const v = visitors.get(id); if (v) { v.set(p, EYE); dirty = true; } },
+        leave: dropVisitor,
+      });
+    }).catch((e) => console.warn('방문자 표시를 시작할 수 없음', e));
+  }
+  function demoPeople() {
+    for (let k = 0; k < 4; k++) {
+      const id = 'demo' + k; addVisitor(id, people.randomLook());
+      const s = WINTER && k < 2 ? winterStop() : (k * 5 + 2) % stops.length, v0 = viewForStop(s);
+      const p0 = v0.pos.clone().add(new THREE.Vector3((k - 0.5) * 1.3, 0, 0.8));
+      bots.push({ id, v: visitors.get(id), pos: roomAt(p0.x, p0.z) ? p0 : v0.pos.clone(), room: v0.room, yaw: v0.yaw + 0.4 * (k - 0.5), wait: 1 + k * 2.5, curve: null });
+    }
+  }
+  function stepBots(dt) {
+    bots.forEach((b) => {
+      if (b.curve) {
+        b.t += dt * 1.3; const e = Math.min(1, b.t / b.len), tg = b.curve.getTangentAt(Math.min(e, 0.999));
+        b.pos.copy(b.curve.getPointAt(e)); b.yaw = Math.atan2(-tg.x, -tg.z);
+        if (e >= 1) { b.curve = null; b.wait = 3 + Math.random() * 6; b.yaw = b.target.yaw; b.room = b.target.room; }
+      } else if ((b.wait -= dt) <= 0) {
+        const n = WINTER && Math.random() < 0.3 ? winterStop() : Math.floor(Math.random() * stops.length), tgt = viewForStop(n);
+        const side = (Math.random() - 0.5) * 2.2, rx = Math.cos(tgt.yaw), rz = -Math.sin(tgt.yaw);       // 관람 자리에서 옆으로 비켜 섬
+        const p1 = tgt.pos.clone().add(new THREE.Vector3(rx * side + Math.sin(tgt.yaw) * 0.4, 0, rz * side + Math.cos(tgt.yaw) * 0.4)).setY(EYE);
+        const rr = roomAt(p1.x, p1.z), RH = rr ? (rr.half || HALF) - 0.6 : 0;
+        if (rr && rr.i === tgt.room && Math.abs(p1.x - rr.cx) < RH && Math.abs(p1.z - rr.cz) < RH) tgt.pos = p1; else tgt.pos = tgt.pos.clone().setY(EYE);
+        const pts = planPath({ pos: b.pos, room: b.room, door: false }, tgt);
+        b.curve = pts.length > 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal', 0.5) : new THREE.LineCurve3(pts[0], pts[pts.length - 1]);
+        b.len = Math.max(0.01, b.curve.getLength()); b.t = 0; b.target = tgt;
+      }
+      b.v.set([b.pos.x, EYE, b.pos.z, b.yaw, 0], EYE);
+    });
+  }
+  /* 서로 겹치지 않게: 같은 자리에 선 사람(투어의 같은 정류장 등)은 어깨 너비만큼 비켜 서고, 내(카메라) 자리도 비워 둠.
+     실제 위치(tgt)는 그대로 두고 비켜선 만큼(ox, oz)만 바꿈 → 자리가 비면 천천히 원래 자리로. 앉은 사람은 그대로 */
+  const BODY_R = 0.36, ME_R = 0.8, _sp = { x: 0, z: 0 };   // 사람 사이 72cm, 나와는 80cm
+  function spreadPeople(dt) {
+    const L = [], k = Math.exp(-dt * 1.5);
+    visitors.forEach((v) => { if (!v.inited) return; v.ox *= k; v.oz *= k; v._x = v.tgt.x + v.ox; v._z = v.tgt.z + v.oz; L.push(v); });
+    if (!L.length) return;
+    let fx, fz;                                             // 내가 바라보는 방향: 비켜서는 사람이 내 앞(사진과 나 사이)을 막지 않게 옆으로
+    if (xrOn) { camera.getWorldPosition(_me); camera.getWorldDirection(_dir); const l = Math.hypot(_dir.x, _dir.z) || 1; fx = _dir.x / l; fz = _dir.z / l; }
+    else { _me.copy(camPos); const h = heading + yaw; fx = -Math.sin(h); fz = -Math.cos(h); }
+    for (let it = 0; it < 3; it++) {
+      for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
+        const a = L[i], b = L[j], wa = a.tgt.sit ? 0 : 1, wb = b.tgt.sit ? 0 : 1;
+        if (!wa && !wb) continue;
+        let dx = b._x - a._x, dz = b._z - a._z, d = Math.hypot(dx, dz);
+        if (d >= 2 * BODY_R) continue;
+        if (d < 1e-4) { dx = Math.cos(b.seed); dz = Math.sin(b.seed); } else { dx /= d; dz /= d; }   // 완전히 같은 자리: 사람마다 정해진 방향으로
+        const o = (2 * BODY_R - d) / (wa + wb);
+        a._x -= dx * o * wa; a._z -= dz * o * wa; b._x += dx * o * wb; b._z += dz * o * wb;
+      }
+      L.forEach((v) => {
+        if (v.tgt.sit) return;
+        let dx = v._x - _me.x, dz = v._z - _me.z, d = Math.hypot(dx, dz);
+        if (d >= ME_R) return;
+        if (d < 1e-4) { dx = Math.cos(v.seed); dz = Math.sin(v.seed); } else { dx /= d; dz /= d; }
+        if (dx * fx + dz * fz > -0.2) { const side = (dx * -fz + dz * fx) || Math.cos(v.seed), sg = side >= 0 ? 1 : -1; dx = -fz * sg; dz = fx * sg; }   // 앞쪽이면 바로 옆으로
+        v._x = _me.x + dx * ME_R; v._z = _me.z + dz * ME_R;
+      });
+    }
+    L.forEach((v) => {
+      if (!v.tgt.sit && Math.abs(v._x - v.tgt.x) + Math.abs(v._z - v.tgt.z) > 1e-3) { _sp.x = v._x; _sp.z = v._z; collide(_sp); v._x = _sp.x; v._z = _sp.z; }   // 비켜서다 벽·펜스로 들어가지 않게
+      v.ox = v._x - v.tgt.x; v.oz = v._z - v.tgt.z;
+    });
+  }
+  function stepPeople(now) {                                // 캐릭터 움직이기 + 보이는 방에 있는 사람만 그림 (보이면 1초에 30번 다시 그림)
+    if (!visitors.size) { lastPT = now; return false; }
+    const dt = Math.min(0.1, Math.max(0.001, (now - lastPT) / 1000)); lastPT = now;
+    if (bots.length) stepBots(dt);
+    spreadPeople(dt);
+    let show = false;
+    visitors.forEach((v) => {
+      v.update(dt);
+      const r = roomAt(v.g.position.x, v.g.position.z);
+      v.g.visible = !!(r && roomGroups[r.i] && roomGroups[r.i].visible); if (v.g.visible) show = true;
+    });
+    if (show && now - lastPpl > 33) { lastPpl = now; return true; }
+    return false;
+  }
+  function sendSelf(now) {
+    if (!presence) return;
+    if (xrOn) { camera.getWorldPosition(_me); camera.getWorldDirection(_dir); presence.send([_me.x, _me.y, _me.z, Math.atan2(-_dir.x, -_dir.z), 0], now); }
+    else presence.send([camPos.x, camPos.y, camPos.z, wrapA(heading + yaw), tilt + pitch], now);
+  }
+  let lastTw = 0;
 
   /* ---------- 투명한 판들의 그리는 순서 고정: 시점이 바뀌어도 조명·글이 깜빡이지 않게 ---------- */
   {
@@ -1722,9 +2399,9 @@
   Promise.all(firstWait).then(() => { opened = true; pump(); return shadersEarly; })
     .then(shaders)                                          // 한 번 더: 늦게 들어온 소파·입체 글자
     .catch(() => {})                                        // 미리 만들기가 안 되면 예전처럼 처음 보일 때 만듦 (전시장은 그대로 열림)
-    .then(() => { warmRooms(); ready = true; dirty = true; $('bar').style.width = '100%'; });
+    .then(() => { warmRooms(); ready = true; dirty = true; $('bar').style.width = '100%'; startPeople(); });
   renderer.setAnimationLoop(frame);
-  window.__hall = { free: () => (free ? { y: +free.y.toFixed(2), room: free.room } : null), key: (c, down) => { const ev = new KeyboardEvent(down ? 'keydown' : 'keyup', { code: c, bubbles: true }); dispatchEvent(ev); }, closeToggle: () => { close = !close; go(current, 1500); }, look: (y, p) => { heading = y; tilt = p || 0; yaw = 0; pitch = 0; dirty = true; }, go: (i) => go(i), door: (a) => goDoor({ a, b: (a + 1) % N_ROOMS }), stops: () => stops.map((s) => s.kind === 'title' ? 'T:' + s.r.key : s.kind === 'about' ? 'A:about' : s.f.w.cap[0]), sit: (k) => sit(sofaSeats[k] || sofaParts[k].userData.seat), state: () => ({ current, close, seated, scan: !!scan, yaw: +yaw.toFixed(3), room: here.room, frames: frames.length, loaded: frames.filter((f) => f.tex).length, cam: camPos.toArray().map((v) => +v.toFixed(2)), heading: +heading.toFixed(3), moving: !!tween }), frames: () => frames.map((f) => [f.r.key, f.w.cap[0], +f.p.x.toFixed(1), +f.p.z.toFixed(1), +f.fw.toFixed(2), +f.fh.toFixed(2)]) };
+  window.__hall = { perf: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures }), free: () => (free ? { y: +free.y.toFixed(2), room: free.room } : null), key: (c, down) => { const ev = new KeyboardEvent(down ? 'keydown' : 'keyup', { code: c, bubbles: true }); dispatchEvent(ev); }, closeToggle: () => { close = !close; go(current, 1500); }, look: (y, p) => { heading = y; tilt = p || 0; yaw = 0; pitch = 0; dirty = true; }, go: (i) => go(i), door: (a) => goDoor({ a, b: (a + 1) % N_ROOMS }), stops: () => stops.map((s) => s.kind === 'title' ? 'T:' + s.r.key : s.kind === 'about' ? 'A:about' : s.kind === 'winter' ? 'W:winter' : s.f.w.cap[0]), place: (x, z, y, p) => { exitFree(); camPos.set(x, EYE, z); heading = y; tilt = p || 0; yaw = 0; pitch = 0; here = { pos: camPos.clone(), room: (roomAt(x, z) || lobby).i }; dirty = true; }, groups: () => roomGroups.map((g) => g.visible), cam: () => [+camPos.x.toFixed(2), +camPos.z.toFixed(2)], people: () => [...visitors.values()].map((v) => [+v.g.position.x.toFixed(1), +v.g.position.z.toFixed(1), v.g.visible]), sit: (k) => sit(sofaSeats[k] || sofaParts[k].userData.seat), state: () => ({ current, close, seated, scan: !!scan, yaw: +yaw.toFixed(3), room: here.room, frames: frames.length, loaded: frames.filter((f) => f.tex).length, cam: camPos.toArray().map((v) => +v.toFixed(2)), heading: +heading.toFixed(3), moving: !!tween }), frames: () => frames.map((f) => [f.r.key, f.w.cap[0], +f.p.x.toFixed(1), +f.p.z.toFixed(1), +f.fw.toFixed(2), +f.fh.toFixed(2)]) };
     </script>
 </body>
 </html>

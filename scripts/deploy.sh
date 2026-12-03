@@ -30,10 +30,12 @@ fi
 mv "$STAGING" "$APP_DIR/current"
 
 cd "$APP_DIR/current"
-if pm2 describe "$APP_NAME" >/dev/null 2>&1; then
-  # cwd 가 바뀌었을 수 있으므로 delete 후 start 로 경로/환경변수를 확실히 갱신
-  pm2 delete "$APP_NAME"
-fi
+for name in "$APP_NAME" hall-presence; do
+  if pm2 describe "$name" >/dev/null 2>&1; then
+    # cwd 가 바뀌었을 수 있으므로 delete 후 start 로 경로/환경변수를 확실히 갱신
+    pm2 delete "$name"
+  fi
+done
 pm2 start ecosystem.config.js
 pm2 save
 
@@ -53,6 +55,13 @@ if [ "$healthy" != true ]; then
   exit 1
 fi
 echo "배포 성공: $GIT_COMMIT (port $PORT)"
+
+# 3D 전시장 방문자 중계(hall-presence): 안 떠도 사이트는 그대로 (경고만)
+if curl -fsS "http://127.0.0.1:3001/health" >/dev/null 2>&1 || { sleep 2; curl -fsS "http://127.0.0.1:3001/health" >/dev/null 2>&1; }; then
+  echo "hall-presence 실행 중 (port 3001)"
+else
+  echo "::warning::hall-presence 헬스 체크 실패. 'pm2 logs hall-presence' 확인"
+fi
 
 # Caddyfile 이 바뀌었으면 반영 (러너 사용자에게 비밀번호 없는 sudo 가 있을 때만)
 CADDYFILE_SRC="$APP_DIR/current/Caddyfile"
