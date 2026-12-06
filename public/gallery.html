@@ -1138,20 +1138,20 @@
     }
     // 가지 카드: 사진 속 가지(줄기가 아래 가운데, 끝이 위)를 줄기 방향 d 로 눕힘. 가운데 줄기는 볼록, 양옆은 처지고(V), 끝은 아래로 휨
     const spruceTex = tex('spruce', 1, 1, true); spruceTex.wrapS = spruceTex.wrapT = THREE.ClampToEdgeWrapping; spruceTex.anisotropy = 1;   // 잎은 비스듬히 봐도 흐림 차이가 안 보이고, 여러 겹이라 이 계산이 비쌈
-    const FP = [], FU = [], FC = [], FI = [[], [], [], [], [], [], [], []], TIPS = [];   // FI: 바깥 가지(끝)부터 그리게 층별로 모음 → 가려진 안쪽 잎은 깊이 검사에서 일찍 걸러짐
+    const FP = [], FU = [], FC = [], FS = [], FI = [[], [], [], [], [], [], [], []], TIPS = [];   // FS: 눈 쌓인 정도(바깥 가지일수록 많이) · FI: 바깥 가지(끝)부터 그리게 층별로 모음 → 가려진 안쪽 잎은 깊이 검사에서 일찍 걸러짐
     const SU0 = 0.48, ASP = 768 / 991, V0 = 0.025, FOLD = 0.32, CURL = 0.1;
     function card(ox, oy, oz, d, len, roll, shade, nrm, bulbP, layer = 0) {
       let sx = d[2], sz = -d[0]; const sl = Math.hypot(sx, sz) || 1; sx /= sl; sz /= sl;     // 옆 (수평)
       let ux = d[1] * sz, uy = d[2] * sx - d[0] * sz, uz = -d[1] * sx;                     // 위 = d × 옆
       const cr = Math.cos(roll), sr = Math.sin(roll);
       const s = [sx * cr + ux * sr, sz * 0 + uy * sr, sz * cr + uz * sr], u = [ux * cr - sx * sr, uy * cr, uz * cr - sz * sr];
-      const ny = nrm[1], k = shade * 1.05, wid = len * ASP, b = FP.length / 3;
+      const ny = nrm[1], k = shade * 1.05, wid = len * ASP, b = FP.length / 3, ks = layer <= 1 ? 0.3 + 0.6 * Math.random() : layer <= 3 ? 0.2 + 0.4 * Math.random() : 0.15 * Math.random();
       const tint = [k * 0.76 * (0.418 + 0.282 * ny) * (0.94 + Math.random() * 0.1), k * 0.82 * (0.4 + 0.264 * ny) * (0.95 + Math.random() * 0.08), k * 0.71 * (0.363 + 0.227 * ny) * (0.92 + Math.random() * 0.1)];   // 조명(천장 쪽 하늘빛 + 바닥 반사 + 은은한 전체 빛)을 미리 계산해 색에 넣음
       const at = (tu, v, lift) => { const x = (tu - SU0) * wid, h = -CURL * len * v * v - FOLD * Math.abs(x) + lift;
         return [ox + d[0] * v * len + s[0] * x + u[0] * h, oy + d[1] * v * len + s[1] * x + u[1] * h, oz + d[2] * v * len + s[2] * x + u[2] * h]; };
       for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
         const tu = [0, SU0, 1][i], v = j / 2, p = at(tu, v, 0);
-        FP.push(p[0], p[1], p[2]); FU.push(tu, V0 + v * (1 - V0)); FC.push(tint[0], tint[1], tint[2]);
+        FP.push(p[0], p[1], p[2]); FU.push(tu, V0 + v * (1 - V0)); FC.push(tint[0], tint[1], tint[2]); FS.push(ks);
       }
       for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const a = b + j * 3 + i; FI[layer].push(a, a + 1, a + 4, a, a + 4, a + 3); }
       if (Math.random() < bulbP) { const p = at(SU0 + (Math.random() - 0.5) * 0.6, 0.3 + Math.random() * 0.55, 0.05); treeBulb(p[0], p[1], p[2]); }
@@ -1186,9 +1186,16 @@
     {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(FP, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(FU, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(FC, 3)); g.setIndex(FI.flat());
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(FU, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(FC, 3)); g.setAttribute('snow', new THREE.Float32BufferAttribute(FS, 1)); g.setIndex(FI.flat());
       const m = new THREE.MeshBasicMaterial({ map: spruceTex, vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });   // 빛은 색에 구워 둠: 잎이 여러 겹이라 픽셀마다 조명 계산을 안 하는 게 훨씬 가벼움
       m.alphaToCoverage = true;                              // 바늘잎 가장자리 계단 없이
+      m.onBeforeCompile = (sh) => {                          // 눈: 바깥 가지 끝 쪽 줄기를 따라 덩어리로 쌓임 (밝은 잎일수록 먼저 덮임)
+        sh.vertexShader = 'attribute float snow;\nvarying float vSnow;\n' + sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\nvSnow = snow;');
+        sh.fragmentShader = 'varying float vSnow;\n' + sh.fragmentShader.replace('#include <color_fragment>',
+          'float sm = smoothstep(0.3, 0.85, vMapUv.y) * (1.0 - smoothstep(0.1, 0.36, abs(vMapUv.x - 0.48)));\n' +   // 가지 끝 쪽 가운데 줄기를 따라 덩어리로
+          'float sn = smoothstep(0.28, 0.5, vSnow * sm * (0.7 + 2.2 * sampledDiffuseColor.g));\n' +
+          'diffuseColor.rgb = mix(diffuseColor.rgb * vColor, vec3(0.93, 0.95, 0.99) * min(1.0, 0.45 + 1.1 * dot(vColor, vec3(0.333))) * (0.78 + 0.9 * sampledDiffuseColor.g), sn);');   // 바늘잎 결이 살짝 비치게
+      };
       add(new THREE.Mesh(g, m));
     }
     // 잎이 차지한 자리 (각도 96칸): 트리 밑 빈 높이(선물이 가지에 안 닿게) · 겉면 반지름(구슬 줄이 가지 위에 얹히게)
