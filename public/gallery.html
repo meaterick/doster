@@ -31,6 +31,13 @@
       try { var q = new URLSearchParams(location.search).get('season'); if (q === 'on') on = true; if (q === 'off') on = false; } catch (e) {}
       if (on) document.documentElement.classList.add('season-winter');
     })();
+    /* 웹사이트(style.css 의 @view-transition)에서 링크로 넘어오면 크롬이 페이지 전환 효과를 시작했다가
+       이 페이지는 전환을 쓰지 않아서 취소함 → 그 취소 오류가 '전시장을 못 열었다' 안내를 띄웠음. 여기서 미리 받아 둠 */
+    (function () {
+      function quiet(t) { if (t) [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p && p.catch) p.catch(function () {}); }); }
+      quiet(document.activeViewTransition);
+      addEventListener('pagereveal', function (e) { quiet(e.viewTransition); });
+    })();
   </script>
   <!-- 3D 홀 프로그램(three.js)과 로비 첫 화면에 보이는 파일은 HTML 을 읽자마자 함께 받기 시작 (차례로 기다리지 않게) -->
   <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -223,7 +230,10 @@
     function onError(event) {
       if (event.target === window || event.target?.id === 'hall-module') fail();
     }
-    function onRejection() { fail(); }
+    function onRejection(event) {                       // 페이지 전환 효과(브라우저 기능)가 취소된 것은 전시장과 상관없음
+      const r = event.reason; if (r instanceof DOMException && /transition/i.test(r.message)) return;
+      fail();
+    }
     window.addEventListener('error', onError, true);
     window.addEventListener('unhandledrejection', onRejection);
     retry.addEventListener('click', () => location.reload());
