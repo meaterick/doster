@@ -12,6 +12,7 @@ const MAX_CLIENTS = 80;                 // 동시에 최대
 const MAX_PER_IP = 6;                   // 한 사람(IP)이 여러 탭을 열어도 이만큼만
 const MAX_FRAME = 4096;                 // 메시지 하나 최대 크기 (생김새 + 위치면 충분)
 const ORIGINS = [
+  /^https:\/\/(www\.)?dohyeonsong\.com$/,                     // 정식 주소 (2026-12-08~)
   /^https:\/\/dostervibes\.kro\.kr$/,
   /^https:\/\/([a-z0-9-]+\.)?doster-website\.pages\.dev$/,   // 도현의 Cloudflare Pages (미리보기 주소 포함)
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
