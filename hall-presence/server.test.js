@@ -15,7 +15,7 @@ test('두 방문자가 서로의 생김새와 위치를 받음', async () => {
   const a = await open('https://doster-website.pages.dev');
   a.ws.send(JSON.stringify({ t: 'hi', look: { skin: 0xeec39a, shirt: 0x2d3a5a, hair: { style: 'bob', color: 0 } } }));
   await wait(80);
-  const b = await open('https://dostervibes.kro.kr');
+  const b = await open('https://dohyeonsong.com');
   b.ws.send(JSON.stringify({ t: 'hi', look: { skin: 0xc68a5e, evil: '<script>' } }));
   await wait(80);
   a.ws.send(JSON.stringify({ t: 'p', p: [1.234567, 1.6, -3, 0.5, 0.1] }));

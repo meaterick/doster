@@ -4,8 +4,8 @@ dostervibes.kro.kr {
 	handle /hall-ws {
 		reverse_proxy 127.0.0.1:3001
 	}
+	# 사이트는 2026-12-08부터 dohyeonsong.com(Cloudflare Pages)으로 옮겼다. 나머지 주소는 모두 같은 경로로 영구 이동(301).
 	handle {
-		encode zstd gzip
-		reverse_proxy 127.0.0.1:3000
+		redir https://dohyeonsong.com{uri} permanent
 	}
 }
